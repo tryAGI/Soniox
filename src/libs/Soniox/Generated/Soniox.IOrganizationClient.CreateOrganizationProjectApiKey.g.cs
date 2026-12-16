@@ -5,7 +5,7 @@ namespace Soniox
     public partial interface IOrganizationClient
     {
         /// <summary>
-        /// Create a project API key<br/>
+        /// Create project API key<br/>
         /// Creates an API key for the project. The key is returned once, in this response, and cannot be retrieved again.
         /// </summary>
         /// <param name="projectId"></param>
@@ -20,7 +20,7 @@ namespace Soniox
             global::Soniox.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
-        /// Create a project API key<br/>
+        /// Create project API key<br/>
         /// Creates an API key for the project. The key is returned once, in this response, and cannot be retrieved again.
         /// </summary>
         /// <param name="projectId"></param>
@@ -35,7 +35,7 @@ namespace Soniox
             global::Soniox.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
-        /// Create a project API key<br/>
+        /// Create project API key<br/>
         /// Creates an API key for the project. The key is returned once, in this response, and cannot be retrieved again.
         /// </summary>
         /// <param name="projectId"></param>

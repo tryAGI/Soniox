@@ -44,7 +44,7 @@ namespace Soniox
             ref string content);
 
         /// <summary>
-        /// Create a project API key<br/>
+        /// Create project API key<br/>
         /// Creates an API key for the project. The key is returned once, in this response, and cannot be retrieved again.
         /// </summary>
         /// <param name="projectId"></param>
@@ -70,7 +70,7 @@ namespace Soniox
             return __response.Body;
         }
         /// <summary>
-        /// Create a project API key<br/>
+        /// Create project API key<br/>
         /// Creates an API key for the project. The key is returned once, in this response, and cannot be retrieved again.
         /// </summary>
         /// <param name="projectId"></param>
@@ -702,7 +702,7 @@ namespace Soniox
             }
         }
         /// <summary>
-        /// Create a project API key<br/>
+        /// Create project API key<br/>
         /// Creates an API key for the project. The key is returned once, in this response, and cannot be retrieved again.
         /// </summary>
         /// <param name="projectId"></param>

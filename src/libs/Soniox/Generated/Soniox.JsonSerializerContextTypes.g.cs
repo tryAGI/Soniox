@@ -466,23 +466,239 @@ namespace Soniox
         /// <summary>
         ///
         /// </summary>
-        public global::Soniox.UploadFileRequest? Type107 { get; set; }
+        public global::Soniox.CreateInteractionPayload? Type107 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public byte[]? Type108 { get; set; }
+        public global::Soniox.RecognitionContext? Type108 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::Soniox.CreateVoiceRequest? Type109 { get; set; }
+        public global::Soniox.InteractionOpening? Type109 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::Soniox.GetUsageLogsSort2? Type110 { get; set; }
+        public global::System.Collections.Generic.IList<global::Soniox.ToolsItem>? Type110 { get; set; }
         /// <summary>
         ///
         /// </summary>
-        public global::Soniox.GetConcurrentStreamsHistoryKind2? Type111 { get; set; }
+        public global::Soniox.ToolsItem? Type111 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.FunctionTool? Type112 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.WebhookTool? Type113 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.McpServer? Type114 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.CreateInteractionPayloadToolDiscriminator? Type115 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.CreateInteractionPayloadToolDiscriminatorType? Type116 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.CreateInteractionPayloadInputAudioFormat? Type117 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.CreateInteractionPayloadOutputAudioFormat? Type118 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.CreateInteractionPayloadTransport? Type119 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.IList<global::Soniox.HistoryVariant1Item>? Type120 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.HistoryVariant1Item? Type121 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.TranscriptUserInput? Type122 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.TranscriptAgentOutput? Type123 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.TranscriptAgentSilence? Type124 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.TranscriptInterruption? Type125 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.TranscriptEvent? Type126 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.TranscriptToolCall? Type127 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.TranscriptToolResult? Type128 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.CreateInteractionPayloadHistoryVariant1ItemDiscriminator? Type129 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.CreateInteractionPayloadHistoryVariant1ItemDiscriminatorType? Type130 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.ResumeInteractionPayload? Type131 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.CreateInteractionResponse? Type132 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.IList<global::Soniox.IceServer>? Type133 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.IceServer? Type134 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.InteractionOpeningVariant1? Type135 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.InteractionOpeningVariant2? Type136 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.IList<global::Soniox.RecognitionContextItem>? Type137 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.RecognitionContextItem? Type138 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.Dictionary<string, string>? Type139 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.GetInteractionModelsResponse? Type140 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.IList<global::Soniox.InteractionModel>? Type141 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.InteractionModel? Type142 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.IList<global::Soniox.InteractionVoice>? Type143 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.InteractionVoice? Type144 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.InteractionVoiceGender? Type145 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.InteractionVoiceAge? Type146 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.ListInteractionsResponse? Type147 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.IList<global::Soniox.InteractionSummary>? Type148 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.InteractionSummary? Type149 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.InteractionStatus? Type150 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.InteractionEndReason? Type151 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.InteractionResponse? Type152 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.GetInteractionTranscriptResponse? Type153 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.IList<global::Soniox.TranscriptItem>? Type154 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.TranscriptItem? Type155 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.GetInteractionTranscriptResponseTranscriptItemDiscriminator? Type156 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.GetInteractionTranscriptResponseTranscriptItemDiscriminatorType? Type157 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.TranscriptEventSource? Type158 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.TranscriptToolResultStatus? Type159 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.UploadFileRequest? Type160 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public byte[]? Type161 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.CreateVoiceRequest? Type162 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.GetUsageLogsSort2? Type163 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.GetConcurrentStreamsHistoryKind2? Type164 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::Soniox.GetInteractionTranscriptSort? Type165 { get; set; }
 
         /// <summary>
         ///
@@ -588,5 +804,37 @@ namespace Soniox
         ///
         /// </summary>
         public global::System.Collections.Generic.List<global::Soniox.ApiKeyPermission>? ListType25 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.List<global::Soniox.ToolsItem>? ListType26 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.List<global::Soniox.HistoryVariant1Item>? ListType27 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.List<global::Soniox.IceServer>? ListType28 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.List<global::Soniox.RecognitionContextItem>? ListType29 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.List<global::Soniox.InteractionModel>? ListType30 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.List<global::Soniox.InteractionVoice>? ListType31 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.List<global::Soniox.InteractionSummary>? ListType32 { get; set; }
+        /// <summary>
+        ///
+        /// </summary>
+        public global::System.Collections.Generic.List<global::Soniox.TranscriptItem>? ListType33 { get; set; }
     }
 }

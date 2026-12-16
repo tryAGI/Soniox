@@ -55,6 +55,54 @@ namespace Soniox
 
             typeof(global::Soniox.JsonConverters.ApiKeyPermissionNullableJsonConverter),
 
+            typeof(global::Soniox.JsonConverters.CreateInteractionPayloadToolDiscriminatorTypeJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.CreateInteractionPayloadToolDiscriminatorTypeNullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.CreateInteractionPayloadInputAudioFormatJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.CreateInteractionPayloadInputAudioFormatNullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.CreateInteractionPayloadOutputAudioFormatJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.CreateInteractionPayloadOutputAudioFormatNullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.CreateInteractionPayloadTransportJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.CreateInteractionPayloadTransportNullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.CreateInteractionPayloadHistoryVariant1ItemDiscriminatorTypeJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.CreateInteractionPayloadHistoryVariant1ItemDiscriminatorTypeNullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.InteractionVoiceGenderJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.InteractionVoiceGenderNullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.InteractionVoiceAgeJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.InteractionVoiceAgeNullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.InteractionStatusJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.InteractionStatusNullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.InteractionEndReasonJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.InteractionEndReasonNullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.GetInteractionTranscriptResponseTranscriptItemDiscriminatorTypeJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.GetInteractionTranscriptResponseTranscriptItemDiscriminatorTypeNullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.TranscriptEventSourceJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.TranscriptEventSourceNullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.TranscriptToolResultStatusJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.TranscriptToolResultStatusNullableJsonConverter),
+
             typeof(global::Soniox.JsonConverters.GetUsageLogsSort2JsonConverter),
 
             typeof(global::Soniox.JsonConverters.GetUsageLogsSort2NullableJsonConverter),
@@ -62,6 +110,18 @@ namespace Soniox
             typeof(global::Soniox.JsonConverters.GetConcurrentStreamsHistoryKind2JsonConverter),
 
             typeof(global::Soniox.JsonConverters.GetConcurrentStreamsHistoryKind2NullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.GetInteractionTranscriptSortJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.GetInteractionTranscriptSortNullableJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.ToolsItemJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.HistoryVariant1ItemJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.InteractionOpeningJsonConverter),
+
+            typeof(global::Soniox.JsonConverters.TranscriptItemJsonConverter),
 
             typeof(global::Soniox.JsonConverters.AnyOfJsonConverter<global::Soniox.StructuredContext, string>),
 
@@ -178,11 +238,65 @@ namespace Soniox
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Soniox.ApiKeyPermission>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.ApiKeyPermission), TypeInfoPropertyName = "ApiKeyPermission2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.CreateProjectApiKeyPayload))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.CreateInteractionPayload))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.RecognitionContext))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.InteractionOpening), TypeInfoPropertyName = "InteractionOpening2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Soniox.ToolsItem>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.ToolsItem), TypeInfoPropertyName = "ToolsItem2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.FunctionTool))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.WebhookTool))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.McpServer))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.CreateInteractionPayloadToolDiscriminator))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.CreateInteractionPayloadToolDiscriminatorType), TypeInfoPropertyName = "CreateInteractionPayloadToolDiscriminatorType2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.CreateInteractionPayloadInputAudioFormat), TypeInfoPropertyName = "CreateInteractionPayloadInputAudioFormat2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.CreateInteractionPayloadOutputAudioFormat), TypeInfoPropertyName = "CreateInteractionPayloadOutputAudioFormat2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.CreateInteractionPayloadTransport), TypeInfoPropertyName = "CreateInteractionPayloadTransport2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Soniox.HistoryVariant1Item>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.HistoryVariant1Item), TypeInfoPropertyName = "HistoryVariant1Item2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.TranscriptUserInput))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.TranscriptAgentOutput))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.TranscriptAgentSilence))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.TranscriptInterruption))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.TranscriptEvent))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.TranscriptToolCall))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.TranscriptToolResult))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.CreateInteractionPayloadHistoryVariant1ItemDiscriminator))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.CreateInteractionPayloadHistoryVariant1ItemDiscriminatorType), TypeInfoPropertyName = "CreateInteractionPayloadHistoryVariant1ItemDiscriminatorType2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.ResumeInteractionPayload))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.CreateInteractionResponse))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Soniox.IceServer>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.IceServer))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.InteractionOpeningVariant1))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.InteractionOpeningVariant2))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Soniox.RecognitionContextItem>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.RecognitionContextItem))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.Dictionary<string, string>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.GetInteractionModelsResponse))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Soniox.InteractionModel>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.InteractionModel))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Soniox.InteractionVoice>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.InteractionVoice))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.InteractionVoiceGender), TypeInfoPropertyName = "InteractionVoiceGender2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.InteractionVoiceAge), TypeInfoPropertyName = "InteractionVoiceAge2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.ListInteractionsResponse))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Soniox.InteractionSummary>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.InteractionSummary))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.InteractionStatus), TypeInfoPropertyName = "InteractionStatus2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.InteractionEndReason), TypeInfoPropertyName = "InteractionEndReason2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.InteractionResponse))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.GetInteractionTranscriptResponse))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.IList<global::Soniox.TranscriptItem>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.TranscriptItem), TypeInfoPropertyName = "TranscriptItem2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.GetInteractionTranscriptResponseTranscriptItemDiscriminator))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.GetInteractionTranscriptResponseTranscriptItemDiscriminatorType), TypeInfoPropertyName = "GetInteractionTranscriptResponseTranscriptItemDiscriminatorType2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.TranscriptEventSource), TypeInfoPropertyName = "TranscriptEventSource2")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.TranscriptToolResultStatus), TypeInfoPropertyName = "TranscriptToolResultStatus2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.UploadFileRequest))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(byte[]))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.CreateVoiceRequest))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.GetUsageLogsSort2), TypeInfoPropertyName = "GetUsageLogsSort22")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.GetConcurrentStreamsHistoryKind2), TypeInfoPropertyName = "GetConcurrentStreamsHistoryKind22")]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::Soniox.GetInteractionTranscriptSort), TypeInfoPropertyName = "GetInteractionTranscriptSort2")]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.VoiceModel>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.Voice>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.File>))]
@@ -209,6 +323,14 @@ namespace Soniox
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.OrganizationProjectEntry>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.ProjectApiKeyEntry>))]
     [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.ApiKeyPermission>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.ToolsItem>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.HistoryVariant1Item>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.IceServer>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.RecognitionContextItem>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.InteractionModel>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.InteractionVoice>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.InteractionSummary>))]
+    [global::System.Text.Json.Serialization.JsonSerializable(typeof(global::System.Collections.Generic.List<global::Soniox.TranscriptItem>))]
     public sealed partial class SourceGenerationContext : global::System.Text.Json.Serialization.JsonSerializerContext
     {
     }

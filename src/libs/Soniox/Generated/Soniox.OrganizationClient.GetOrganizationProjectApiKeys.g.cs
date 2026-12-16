@@ -42,7 +42,7 @@ namespace Soniox
             ref string content);
 
         /// <summary>
-        /// List a project's API keys<br/>
+        /// List project API keys<br/>
         /// Every API key of the project, newest first. The keys themselves are not returned.
         /// </summary>
         /// <param name="projectId"></param>
@@ -63,7 +63,7 @@ namespace Soniox
             return __response.Body;
         }
         /// <summary>
-        /// List a project's API keys<br/>
+        /// List project API keys<br/>
         /// Every API key of the project, newest first. The keys themselves are not returned.
         /// </summary>
         /// <param name="projectId"></param>

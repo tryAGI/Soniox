@@ -9,7 +9,7 @@ namespace Soniox
     public sealed partial class GetConcurrentStreamsHistoryResponse
     {
         /// <summary>
-        /// Stream kind these entries describe (`stt` or `tts`).
+        /// Stream kind these entries describe (`stt`, `tts` or `interaction`).
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("kind")]
         [global::System.Text.Json.Serialization.JsonConverter(typeof(global::Soniox.JsonConverters.ConcurrentStreamKindJsonConverter))]
@@ -33,7 +33,7 @@ namespace Soniox
         /// Initializes a new instance of the <see cref="GetConcurrentStreamsHistoryResponse" /> class.
         /// </summary>
         /// <param name="kind">
-        /// Stream kind these entries describe (`stt` or `tts`).
+        /// Stream kind these entries describe (`stt`, `tts` or `interaction`).
         /// </param>
         /// <param name="entries">
         /// Per-period concurrent stream aggregates for the authenticated project, ordered by `period_start` ascending. Every aggregation period in the requested window is returned, with no gaps. Periods with no recorded activity have every field set to `0`.

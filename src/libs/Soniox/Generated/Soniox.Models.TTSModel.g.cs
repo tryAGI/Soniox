@@ -50,13 +50,6 @@ namespace Soniox
         public required bool SupportsTimestamps { get; set; }
 
         /// <summary>
-        /// Whether the model supports voice cloning, that is voices created with `POST /v1/voices`.
-        /// </summary>
-        [global::System.Text.Json.Serialization.JsonPropertyName("supports_voice_cloning")]
-        [global::System.Text.Json.Serialization.JsonRequired]
-        public required bool SupportsVoiceCloning { get; set; }
-
-        /// <summary>
         /// Maximum duration (in milliseconds) of the reference audio accepted for voice cloning. Null when the model does not support voice cloning.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("voice_cloning_max_audio_duration_ms")]
@@ -110,9 +103,6 @@ namespace Soniox
         /// List of available voices for this model.
         /// </param>
         /// <param name="supportsTimestamps"></param>
-        /// <param name="supportsVoiceCloning">
-        /// Whether the model supports voice cloning, that is voices created with `POST /v1/voices`.
-        /// </param>
         /// <param name="supportsSpeedAdjustment">
         /// Whether the model supports adjusting the speaking rate via the `speed` parameter.
         /// </param>
@@ -140,7 +130,6 @@ namespace Soniox
             global::System.Collections.Generic.IList<global::Soniox.Language> languages,
             global::System.Collections.Generic.IList<global::Soniox.TTSVoice> voices,
             bool supportsTimestamps,
-            bool supportsVoiceCloning,
             bool supportsSpeedAdjustment,
             bool supportsSilenceReduction,
             string? aliasedModelId,
@@ -154,7 +143,6 @@ namespace Soniox
             this.Languages = languages ?? throw new global::System.ArgumentNullException(nameof(languages));
             this.Voices = voices ?? throw new global::System.ArgumentNullException(nameof(voices));
             this.SupportsTimestamps = supportsTimestamps;
-            this.SupportsVoiceCloning = supportsVoiceCloning;
             this.VoiceCloningMaxAudioDurationMs = voiceCloningMaxAudioDurationMs;
             this.SupportsSpeedAdjustment = supportsSpeedAdjustment;
             this.SpeedMin = speedMin;

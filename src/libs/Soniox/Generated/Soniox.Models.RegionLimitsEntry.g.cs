@@ -107,6 +107,13 @@ namespace Soniox
         public required int VoicesTotalCount { get; set; }
 
         /// <summary>
+        /// Interaction requests that may be made per minute.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("interaction_rpm")]
+        [global::System.Text.Json.Serialization.JsonRequired]
+        public required string InteractionRpm { get; set; }
+
+        /// <summary>
         /// Webhook deliveries in flight at once.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("webhooks_concurrent")]
@@ -164,6 +171,9 @@ namespace Soniox
         /// <param name="voicesTotalCount">
         /// Cloned voices in total.
         /// </param>
+        /// <param name="interactionRpm">
+        /// Interaction requests that may be made per minute.
+        /// </param>
         /// <param name="webhooksConcurrent">
         /// Webhook deliveries in flight at once.
         /// </param>
@@ -185,6 +195,7 @@ namespace Soniox
             int filesTotalCount,
             string voicesRpm,
             int voicesTotalCount,
+            string interactionRpm,
             int webhooksConcurrent)
         {
             this.Region = region ?? throw new global::System.ArgumentNullException(nameof(region));
@@ -201,6 +212,7 @@ namespace Soniox
             this.FilesTotalCount = filesTotalCount;
             this.VoicesRpm = voicesRpm ?? throw new global::System.ArgumentNullException(nameof(voicesRpm));
             this.VoicesTotalCount = voicesTotalCount;
+            this.InteractionRpm = interactionRpm ?? throw new global::System.ArgumentNullException(nameof(interactionRpm));
             this.WebhooksConcurrent = webhooksConcurrent;
         }
 

@@ -40,7 +40,7 @@ namespace Soniox
             ref string content);
 
         /// <summary>
-        /// Get the organization limits<br/>
+        /// Get organization limits<br/>
         /// Monthly budget and, per region the organization can use, the rate and quota limits in effect. Concurrency limits are per session type.
         /// </summary>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
@@ -58,7 +58,7 @@ namespace Soniox
             return __response.Body;
         }
         /// <summary>
-        /// Get the organization limits<br/>
+        /// Get organization limits<br/>
         /// Monthly budget and, per region the organization can use, the rate and quota limits in effect. Concurrency limits are per session type.
         /// </summary>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>

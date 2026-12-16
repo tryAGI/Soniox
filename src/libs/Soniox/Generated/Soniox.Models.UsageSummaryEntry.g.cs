@@ -43,7 +43,7 @@ namespace Soniox
         public required string TotalOutputCostUsd { get; set; }
 
         /// <summary>
-        /// Total cost over the window for models billed by session duration rather than by tokens, in USD. `0` for Speech-to-Text and Text-to-Speech models.
+        /// Total cost of the billed duration over the window, in USD. `0` for Speech-to-Text and Text-to-Speech models.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("total_duration_cost_usd")]
         [global::System.Text.Json.Serialization.JsonRequired]
@@ -162,6 +162,20 @@ namespace Soniox
         public required int TotalDurationMs { get; set; }
 
         /// <summary>
+        /// Agent text input tokens sent to real-time Speech-to-Text over the window.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("total_input_agent_text_tokens")]
+        [global::System.Text.Json.Serialization.JsonRequired]
+        public required int TotalInputAgentTextTokens { get; set; }
+
+        /// <summary>
+        /// Recognition context tokens of interactions over the window.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("total_input_recognition_context_tokens")]
+        [global::System.Text.Json.Serialization.JsonRequired]
+        public required int TotalInputRecognitionContextTokens { get; set; }
+
+        /// <summary>
         /// Number of requests per day, aligned to `days`.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("num_requests")]
@@ -218,6 +232,20 @@ namespace Soniox
         public required global::System.Collections.Generic.IList<int> DurationMs { get; set; }
 
         /// <summary>
+        /// Agent text input tokens per day, aligned to `days`.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("input_agent_text_tokens")]
+        [global::System.Text.Json.Serialization.JsonRequired]
+        public required global::System.Collections.Generic.IList<int> InputAgentTextTokens { get; set; }
+
+        /// <summary>
+        /// Recognition context tokens of interactions per day, aligned to `days`.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("input_recognition_context_tokens")]
+        [global::System.Text.Json.Serialization.JsonRequired]
+        public required global::System.Collections.Generic.IList<int> InputRecognitionContextTokens { get; set; }
+
+        /// <summary>
         /// Additional properties that are not explicitly defined in the schema
         /// </summary>
         [global::System.Text.Json.Serialization.JsonExtensionData]
@@ -239,7 +267,7 @@ namespace Soniox
         /// Total cost of output tokens over the window, in USD.
         /// </param>
         /// <param name="totalDurationCostUsd">
-        /// Total cost over the window for models billed by session duration rather than by tokens, in USD. `0` for Speech-to-Text and Text-to-Speech models.
+        /// Total cost of the billed duration over the window, in USD. `0` for Speech-to-Text and Text-to-Speech models.
         /// </param>
         /// <param name="totalApiCostUsd">
         /// Part of `total_cost_usd` from requests made with an API key, in USD.
@@ -289,6 +317,12 @@ namespace Soniox
         /// <param name="totalDurationMs">
         /// Billed session duration over the window, in milliseconds, for models billed by duration. `0` for Speech-to-Text and Text-to-Speech models.
         /// </param>
+        /// <param name="totalInputAgentTextTokens">
+        /// Agent text input tokens sent to real-time Speech-to-Text over the window.
+        /// </param>
+        /// <param name="totalInputRecognitionContextTokens">
+        /// Recognition context tokens of interactions over the window.
+        /// </param>
         /// <param name="numRequests">
         /// Number of requests per day, aligned to `days`.
         /// </param>
@@ -312,6 +346,12 @@ namespace Soniox
         /// </param>
         /// <param name="durationMs">
         /// Billed session duration per day, in milliseconds, aligned to `days`.
+        /// </param>
+        /// <param name="inputAgentTextTokens">
+        /// Agent text input tokens per day, aligned to `days`.
+        /// </param>
+        /// <param name="inputRecognitionContextTokens">
+        /// Recognition context tokens of interactions per day, aligned to `days`.
         /// </param>
         /// <param name="model">
         /// Model identifier. `null` on the `total` entry.
@@ -341,6 +381,8 @@ namespace Soniox
             int totalOutputAudioTokens,
             int totalOutputAudioDurationMs,
             int totalDurationMs,
+            int totalInputAgentTextTokens,
+            int totalInputRecognitionContextTokens,
             global::System.Collections.Generic.IList<int> numRequests,
             global::System.Collections.Generic.IList<int> inputTextTokens,
             global::System.Collections.Generic.IList<int> inputAudioTokens,
@@ -349,6 +391,8 @@ namespace Soniox
             global::System.Collections.Generic.IList<int> outputAudioTokens,
             global::System.Collections.Generic.IList<int> outputAudioDurationMs,
             global::System.Collections.Generic.IList<int> durationMs,
+            global::System.Collections.Generic.IList<int> inputAgentTextTokens,
+            global::System.Collections.Generic.IList<int> inputRecognitionContextTokens,
             string? model)
         {
             this.Model = model;
@@ -373,6 +417,8 @@ namespace Soniox
             this.TotalOutputAudioTokens = totalOutputAudioTokens;
             this.TotalOutputAudioDurationMs = totalOutputAudioDurationMs;
             this.TotalDurationMs = totalDurationMs;
+            this.TotalInputAgentTextTokens = totalInputAgentTextTokens;
+            this.TotalInputRecognitionContextTokens = totalInputRecognitionContextTokens;
             this.NumRequests = numRequests ?? throw new global::System.ArgumentNullException(nameof(numRequests));
             this.InputTextTokens = inputTextTokens ?? throw new global::System.ArgumentNullException(nameof(inputTextTokens));
             this.InputAudioTokens = inputAudioTokens ?? throw new global::System.ArgumentNullException(nameof(inputAudioTokens));
@@ -381,6 +427,8 @@ namespace Soniox
             this.OutputAudioTokens = outputAudioTokens ?? throw new global::System.ArgumentNullException(nameof(outputAudioTokens));
             this.OutputAudioDurationMs = outputAudioDurationMs ?? throw new global::System.ArgumentNullException(nameof(outputAudioDurationMs));
             this.DurationMs = durationMs ?? throw new global::System.ArgumentNullException(nameof(durationMs));
+            this.InputAgentTextTokens = inputAgentTextTokens ?? throw new global::System.ArgumentNullException(nameof(inputAgentTextTokens));
+            this.InputRecognitionContextTokens = inputRecognitionContextTokens ?? throw new global::System.ArgumentNullException(nameof(inputRecognitionContextTokens));
         }
 
         /// <summary>

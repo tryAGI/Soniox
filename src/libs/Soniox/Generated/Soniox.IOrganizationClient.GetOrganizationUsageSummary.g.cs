@@ -5,7 +5,7 @@ namespace Soniox
     public partial interface IOrganizationClient
     {
         /// <summary>
-        /// Get the organization's usage summary<br/>
+        /// Get organization usage summary<br/>
         /// Cost and activity per day, for each project of the organization and each model it used. Projects since deleted are included, so the per-project costs add up to the total. The window is half-open, [start_time, end_time), aggregated by whole UTC day, and must not cover more than 366 days.
         /// </summary>
         /// <param name="startTime">
@@ -23,7 +23,7 @@ namespace Soniox
             global::Soniox.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
-        /// Get the organization's usage summary<br/>
+        /// Get organization usage summary<br/>
         /// Cost and activity per day, for each project of the organization and each model it used. Projects since deleted are included, so the per-project costs add up to the total. The window is half-open, [start_time, end_time), aggregated by whole UTC day, and must not cover more than 366 days.
         /// </summary>
         /// <param name="startTime">

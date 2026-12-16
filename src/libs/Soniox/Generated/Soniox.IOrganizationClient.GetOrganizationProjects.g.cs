@@ -5,7 +5,7 @@ namespace Soniox
     public partial interface IOrganizationClient
     {
         /// <summary>
-        /// List the organization's projects<br/>
+        /// List organization projects<br/>
         /// Every project of the organization, oldest first.
         /// </summary>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
@@ -15,7 +15,7 @@ namespace Soniox
             global::Soniox.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
-        /// List the organization's projects<br/>
+        /// List organization projects<br/>
         /// Every project of the organization, oldest first.
         /// </summary>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>

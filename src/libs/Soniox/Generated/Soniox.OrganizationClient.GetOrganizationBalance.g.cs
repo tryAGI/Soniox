@@ -40,7 +40,7 @@ namespace Soniox
             ref string content);
 
         /// <summary>
-        /// Get the organization balance<br/>
+        /// Get organization balance<br/>
         /// Prepaid balance and billing setup of the organization. Poll it to alert on a balance below a threshold of your own.
         /// </summary>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
@@ -58,7 +58,7 @@ namespace Soniox
             return __response.Body;
         }
         /// <summary>
-        /// Get the organization balance<br/>
+        /// Get organization balance<br/>
         /// Prepaid balance and billing setup of the organization. Poll it to alert on a balance below a threshold of your own.
         /// </summary>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>

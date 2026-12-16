@@ -5,7 +5,7 @@ namespace Soniox
     public partial interface IOrganizationClient
     {
         /// <summary>
-        /// List a project's API keys<br/>
+        /// List project API keys<br/>
         /// Every API key of the project, newest first. The keys themselves are not returned.
         /// </summary>
         /// <param name="projectId"></param>
@@ -17,7 +17,7 @@ namespace Soniox
             global::Soniox.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
-        /// List a project's API keys<br/>
+        /// List project API keys<br/>
         /// Every API key of the project, newest first. The keys themselves are not returned.
         /// </summary>
         /// <param name="projectId"></param>

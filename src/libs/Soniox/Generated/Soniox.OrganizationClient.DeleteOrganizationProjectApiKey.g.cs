@@ -39,7 +39,7 @@ namespace Soniox
             global::System.Net.Http.HttpResponseMessage httpResponseMessage);
 
         /// <summary>
-        /// Delete a project API key<br/>
+        /// Delete project API key<br/>
         /// Deletes one API key of the project. Requests made with it are refused from then on.
         /// </summary>
         /// <param name="projectId"></param>
@@ -61,7 +61,7 @@ namespace Soniox
             ).ConfigureAwait(false);
         }
         /// <summary>
-        /// Delete a project API key<br/>
+        /// Delete project API key<br/>
         /// Deletes one API key of the project. Requests made with it are refused from then on.
         /// </summary>
         /// <param name="projectId"></param>

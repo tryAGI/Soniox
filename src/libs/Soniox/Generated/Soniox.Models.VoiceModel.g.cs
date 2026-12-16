@@ -9,7 +9,7 @@ namespace Soniox
     public sealed partial class VoiceModel
     {
         /// <summary>
-        /// Name of the model.
+        /// Name of the model, a TTS model or an interaction model.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("model")]
         [global::System.Text.Json.Serialization.JsonRequired]
@@ -45,7 +45,7 @@ namespace Soniox
         /// Initializes a new instance of the <see cref="VoiceModel" /> class.
         /// </summary>
         /// <param name="model">
-        /// Name of the model.
+        /// Name of the model, a TTS model or an interaction model.
         /// </param>
         /// <param name="status">
         /// Has to be 'ready' for the voice to be usable with this model.
