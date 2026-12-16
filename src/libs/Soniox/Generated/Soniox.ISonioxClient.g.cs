@@ -88,6 +88,11 @@ namespace Soniox
         /// <summary>
         ///
         /// </summary>
+        public InteractionsClient Interactions { get; }
+
+        /// <summary>
+        ///
+        /// </summary>
         public ModelsClient Models { get; }
 
         /// <summary>

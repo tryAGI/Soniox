@@ -93,6 +93,27 @@ namespace Soniox
         public required int OutputAudioDurationMs { get; set; }
 
         /// <summary>
+        /// Billed duration of the request, in milliseconds, for models billed by duration (such as interaction models). `0` for other models.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("duration_ms")]
+        [global::System.Text.Json.Serialization.JsonRequired]
+        public required int DurationMs { get; set; }
+
+        /// <summary>
+        /// Input tokens from agent text sent to real-time Speech-to-Text. `0` when none was sent.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("input_agent_text_tokens")]
+        [global::System.Text.Json.Serialization.JsonRequired]
+        public required int InputAgentTextTokens { get; set; }
+
+        /// <summary>
+        /// Tokens of the recognition context of an interaction. Not included in `input_text_tokens`. `0` for a request that is not an interaction.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("input_recognition_context_tokens")]
+        [global::System.Text.Json.Serialization.JsonRequired]
+        public required int InputRecognitionContextTokens { get; set; }
+
+        /// <summary>
         ///
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("cost_usd")]
@@ -142,6 +163,27 @@ namespace Soniox
         public required string OutputAudioCostUsd { get; set; }
 
         /// <summary>
+        /// Cost of the billed duration, in USD, for models billed by duration. `0` for other models.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("duration_cost_usd")]
+        [global::System.Text.Json.Serialization.JsonRequired]
+        public required string DurationCostUsd { get; set; }
+
+        /// <summary>
+        /// Cost of the agent text input tokens, in USD.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("input_agent_text_cost_usd")]
+        [global::System.Text.Json.Serialization.JsonRequired]
+        public required string InputAgentTextCostUsd { get; set; }
+
+        /// <summary>
+        /// Cost of the recognition context tokens, in USD. Part of `input_cost_usd`.
+        /// </summary>
+        [global::System.Text.Json.Serialization.JsonPropertyName("input_recognition_context_cost_usd")]
+        [global::System.Text.Json.Serialization.JsonRequired]
+        public required string InputRecognitionContextCostUsd { get; set; }
+
+        /// <summary>
         /// Additional properties that are not explicitly defined in the schema
         /// </summary>
         [global::System.Text.Json.Serialization.JsonExtensionData]
@@ -174,6 +216,15 @@ namespace Soniox
         /// <param name="outputTextTokens"></param>
         /// <param name="outputAudioTokens"></param>
         /// <param name="outputAudioDurationMs"></param>
+        /// <param name="durationMs">
+        /// Billed duration of the request, in milliseconds, for models billed by duration (such as interaction models). `0` for other models.
+        /// </param>
+        /// <param name="inputAgentTextTokens">
+        /// Input tokens from agent text sent to real-time Speech-to-Text. `0` when none was sent.
+        /// </param>
+        /// <param name="inputRecognitionContextTokens">
+        /// Tokens of the recognition context of an interaction. Not included in `input_text_tokens`. `0` for a request that is not an interaction.
+        /// </param>
         /// <param name="costUsd"></param>
         /// <param name="inputCostUsd"></param>
         /// <param name="inputTextCostUsd"></param>
@@ -181,6 +232,15 @@ namespace Soniox
         /// <param name="outputCostUsd"></param>
         /// <param name="outputTextCostUsd"></param>
         /// <param name="outputAudioCostUsd"></param>
+        /// <param name="durationCostUsd">
+        /// Cost of the billed duration, in USD, for models billed by duration. `0` for other models.
+        /// </param>
+        /// <param name="inputAgentTextCostUsd">
+        /// Cost of the agent text input tokens, in USD.
+        /// </param>
+        /// <param name="inputRecognitionContextCostUsd">
+        /// Cost of the recognition context tokens, in USD. Part of `input_cost_usd`.
+        /// </param>
 #if NET7_0_OR_GREATER
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
 #endif
@@ -197,13 +257,19 @@ namespace Soniox
             int outputTextTokens,
             int outputAudioTokens,
             int outputAudioDurationMs,
+            int durationMs,
+            int inputAgentTextTokens,
+            int inputRecognitionContextTokens,
             string costUsd,
             string inputCostUsd,
             string inputTextCostUsd,
             string inputAudioCostUsd,
             string outputCostUsd,
             string outputTextCostUsd,
-            string outputAudioCostUsd)
+            string outputAudioCostUsd,
+            string durationCostUsd,
+            string inputAgentTextCostUsd,
+            string inputRecognitionContextCostUsd)
         {
             this.Uuid = uuid;
             this.RequestScope = requestScope ?? throw new global::System.ArgumentNullException(nameof(requestScope));
@@ -217,6 +283,9 @@ namespace Soniox
             this.OutputTextTokens = outputTextTokens;
             this.OutputAudioTokens = outputAudioTokens;
             this.OutputAudioDurationMs = outputAudioDurationMs;
+            this.DurationMs = durationMs;
+            this.InputAgentTextTokens = inputAgentTextTokens;
+            this.InputRecognitionContextTokens = inputRecognitionContextTokens;
             this.CostUsd = costUsd ?? throw new global::System.ArgumentNullException(nameof(costUsd));
             this.InputCostUsd = inputCostUsd ?? throw new global::System.ArgumentNullException(nameof(inputCostUsd));
             this.InputTextCostUsd = inputTextCostUsd ?? throw new global::System.ArgumentNullException(nameof(inputTextCostUsd));
@@ -224,6 +293,9 @@ namespace Soniox
             this.OutputCostUsd = outputCostUsd ?? throw new global::System.ArgumentNullException(nameof(outputCostUsd));
             this.OutputTextCostUsd = outputTextCostUsd ?? throw new global::System.ArgumentNullException(nameof(outputTextCostUsd));
             this.OutputAudioCostUsd = outputAudioCostUsd ?? throw new global::System.ArgumentNullException(nameof(outputAudioCostUsd));
+            this.DurationCostUsd = durationCostUsd ?? throw new global::System.ArgumentNullException(nameof(durationCostUsd));
+            this.InputAgentTextCostUsd = inputAgentTextCostUsd ?? throw new global::System.ArgumentNullException(nameof(inputAgentTextCostUsd));
+            this.InputRecognitionContextCostUsd = inputRecognitionContextCostUsd ?? throw new global::System.ArgumentNullException(nameof(inputRecognitionContextCostUsd));
         }
 
         /// <summary>

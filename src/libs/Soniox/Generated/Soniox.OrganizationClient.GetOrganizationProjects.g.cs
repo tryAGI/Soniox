@@ -40,7 +40,7 @@ namespace Soniox
             ref string content);
 
         /// <summary>
-        /// List the organization's projects<br/>
+        /// List organization projects<br/>
         /// Every project of the organization, oldest first.
         /// </summary>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
@@ -58,7 +58,7 @@ namespace Soniox
             return __response.Body;
         }
         /// <summary>
-        /// List the organization's projects<br/>
+        /// List organization projects<br/>
         /// Every project of the organization, oldest first.
         /// </summary>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>

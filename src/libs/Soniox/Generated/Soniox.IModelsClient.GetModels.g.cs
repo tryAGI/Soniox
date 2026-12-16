@@ -5,7 +5,7 @@ namespace Soniox
     public partial interface IModelsClient
     {
         /// <summary>
-        /// Get models<br/>
+        /// Get STT models<br/>
         /// Retrieves list of available models and their attributes.
         /// </summary>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
@@ -15,7 +15,7 @@ namespace Soniox
             global::Soniox.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
-        /// Get models<br/>
+        /// Get STT models<br/>
         /// Retrieves list of available models and their attributes.
         /// </summary>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>

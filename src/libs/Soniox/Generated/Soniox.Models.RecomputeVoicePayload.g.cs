@@ -9,7 +9,7 @@ namespace Soniox
     public sealed partial class RecomputeVoicePayload
     {
         /// <summary>
-        /// The model to prepare this voice for. If omitted, the voice is prepared for every available model it is not ready for yet.
+        /// The model to prepare this voice for, a TTS model or an interaction model. If omitted, the voice is prepared for every available model it is not ready for yet.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("model")]
         public string? Model { get; set; }
@@ -24,7 +24,7 @@ namespace Soniox
         /// Initializes a new instance of the <see cref="RecomputeVoicePayload" /> class.
         /// </summary>
         /// <param name="model">
-        /// The model to prepare this voice for. If omitted, the voice is prepared for every available model it is not ready for yet.
+        /// The model to prepare this voice for, a TTS model or an interaction model. If omitted, the voice is prepared for every available model it is not ready for yet.
         /// </param>
 #if NET7_0_OR_GREATER
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]

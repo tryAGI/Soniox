@@ -11,6 +11,10 @@ namespace Soniox
         /// <summary>
         ///
         /// </summary>
+        Interaction,
+        /// <summary>
+        ///
+        /// </summary>
         Stt,
         /// <summary>
         ///
@@ -30,6 +34,7 @@ namespace Soniox
         {
             return value switch
             {
+                ConcurrentStreamKind.Interaction => "interaction",
                 ConcurrentStreamKind.Stt => "stt",
                 ConcurrentStreamKind.Tts => "tts",
                 _ => throw new global::System.ArgumentOutOfRangeException(nameof(value), value, null),
@@ -42,6 +47,7 @@ namespace Soniox
         {
             return value switch
             {
+                "interaction" => ConcurrentStreamKind.Interaction,
                 "stt" => ConcurrentStreamKind.Stt,
                 "tts" => ConcurrentStreamKind.Tts,
                 _ => null,

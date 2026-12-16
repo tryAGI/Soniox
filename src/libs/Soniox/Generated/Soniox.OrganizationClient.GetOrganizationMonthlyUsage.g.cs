@@ -42,7 +42,7 @@ namespace Soniox
             ref string content);
 
         /// <summary>
-        /// Get the organization's usage for a month<br/>
+        /// Get organization monthly usage<br/>
         /// Cost of one calendar month for the organization and each of its projects, with the budget it is measured against.
         /// </summary>
         /// <param name="month">
@@ -65,7 +65,7 @@ namespace Soniox
             return __response.Body;
         }
         /// <summary>
-        /// Get the organization's usage for a month<br/>
+        /// Get organization monthly usage<br/>
         /// Cost of one calendar month for the organization and each of its projects, with the budget it is measured against.
         /// </summary>
         /// <param name="month">

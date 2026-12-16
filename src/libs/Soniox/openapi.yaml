@@ -1397,7 +1397,7 @@ paths:
   /v1/models:
     get:
       operationId: get_models
-      summary: Get models
+      summary: Get STT models
       parameters: []
       responses:
         '200':
@@ -2030,7 +2030,7 @@ paths:
       description: |
         Creates a short-lived API key for specific temporary use cases. The key will automatically expire after the specified duration.
 
-        Use `single_use` and `max_session_duration_seconds` to limit how the key can be used by a client. See the [Temporary API keys guide](https://docs.soniox.com/authentication/temporary-api-keys) for details.
+        Use `single_use` and `max_session_duration_seconds` to limit how the key can be used by a client. See the [Temporary API keys guide](https://docs.soniox.com/guides/authentication/temporary-api-keys) for details.
       tags:
         - Auth
       requestBody:
@@ -2503,16 +2503,20 @@ paths:
                   current:
                     transcribe_concurrent: 2
                     tts_concurrent: 0
+                    interaction_concurrent: 1
                   limits:
                     transcribe_concurrent: 4
                     tts_concurrent: 1
+                    interaction_concurrent: 2
                 organization:
                   current:
                     transcribe_concurrent: 5
                     tts_concurrent: 1
+                    interaction_concurrent: 3
                   limits:
                     transcribe_concurrent: 10
                     tts_concurrent: 2
+                    interaction_concurrent: 10
         '400':
           description: Bad Request
           content:
@@ -2606,11 +2610,12 @@ paths:
               - enum:
                   - stt
                   - tts
+                  - interaction
                 title: ConcurrentStreamKind
                 type: string
-            description: Stream kind to return. `stt` covers Speech-to-Text WebSocket sessions, `tts` covers Text-to-Speech WebSocket streams and REST requests.
+            description: Stream kind to return. `stt` covers Speech-to-Text WebSocket sessions, `tts` covers Text-to-Speech WebSocket streams and REST requests, `interaction` covers connected Soniox Omnio interactions.
           required: true
-          description: Stream kind to return. `stt` covers Speech-to-Text WebSocket sessions, `tts` covers Text-to-Speech WebSocket streams and REST requests.
+          description: Stream kind to return. `stt` covers Speech-to-Text WebSocket sessions, `tts` covers Text-to-Speech WebSocket streams and REST requests, `interaction` covers connected Soniox Omnio interactions.
       responses:
         '200':
           description: Per-period concurrent stream aggregates.
@@ -2709,7 +2714,7 @@ paths:
   /v1/organization:
     get:
       operationId: get_organization
-      summary: Get the organization
+      summary: Get organization
       parameters: []
       responses:
         '200':
@@ -2756,7 +2761,7 @@ paths:
   /v1/organization/balance:
     get:
       operationId: get_organization_balance
-      summary: Get the organization balance
+      summary: Get organization balance
       parameters: []
       responses:
         '200':
@@ -2803,7 +2808,7 @@ paths:
   /v1/organization/usage/monthly:
     get:
       operationId: get_organization_monthly_usage
-      summary: Get the organization's usage for a month
+      summary: Get organization monthly usage
       parameters:
         - in: query
           name: month
@@ -2866,7 +2871,7 @@ paths:
   /v1/organization/usage/summary:
     get:
       operationId: get_organization_usage_summary
-      summary: Get the organization's usage summary
+      summary: Get organization usage summary
       parameters:
         - in: query
           name: start_time
@@ -2935,7 +2940,7 @@ paths:
   /v1/organization/limits:
     get:
       operationId: get_organization_limits
-      summary: Get the organization limits
+      summary: Get organization limits
       parameters: []
       responses:
         '200':
@@ -2982,7 +2987,7 @@ paths:
   /v1/organization/projects:
     get:
       operationId: get_organization_projects
-      summary: List the organization's projects
+      summary: List organization projects
       parameters: []
       responses:
         '200':
@@ -3029,7 +3034,7 @@ paths:
   /v1/organization/projects/{project_id}/api-keys:
     get:
       operationId: get_organization_project_api_keys
-      summary: List a project's API keys
+      summary: List project API keys
       parameters:
         - in: path
           name: project_id
@@ -3082,7 +3087,7 @@ paths:
         - OrganizationApiKeyAuth: []
     post:
       operationId: create_organization_project_api_key
-      summary: Create a project API key
+      summary: Create project API key
       parameters:
         - in: path
           name: project_id
@@ -3154,7 +3159,7 @@ paths:
   /v1/organization/projects/{project_id}/api-keys/{key_id}:
     delete:
       operationId: delete_organization_project_api_key
-      summary: Delete a project API key
+      summary: Delete project API key
       parameters:
         - in: path
           name: project_id
@@ -3208,6 +3213,652 @@ paths:
         - Organization
       security:
         - OrganizationApiKeyAuth: []
+  /v1/interactions:
+    post:
+      operationId: create_interaction
+      summary: Create interaction
+      parameters: []
+      responses:
+        '201':
+          description: The server created the interaction.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateInteractionResponse'
+              example:
+                interaction_id: 3f9d1c2e-7b0a-4f7e-9a51-2c64d0b8e1aa
+                model: omnio-v1
+                ws_url: wss://interactions-rt.soniox.com/v1/interactions-websocket?interaction_id=3f9d1c2e-7b0a-4f7e-9a51-2c64d0b8e1aa
+                temp_api_key: snx_temp_AcsDGHvigal7tHRzzzqJI7EdJ5CFwk9C0PtXN_s_cUKJ.Oo1TyosFa7b3rgAcXA2bayqBFO7667gXROEu0mH0U4vgvlNzCqVGgTzitabbXlK7FKH-sSy0F1NKI1OOJzQaAw.YPj4oA
+                max_duration_ms: 3600000
+                expires_at: '2026-11-18T15:04:12Z'
+                resumed_from:
+        '400':
+          description: |-
+            Invalid request.
+
+            Error types:
+            - `invalid_request`: The request body is invalid. `validation_errors` lists each problem.
+            - `model_not_available`: The model does not exist or is not available. See `GET /v1/interaction-models`.
+            - `voice_not_found`, `voice_not_ready`, `voice_not_prepared`, `voice_failed`: The cloned voice set as `voice` cannot be used. After `voice_not_ready`, retry once the voice is ready.
+            - `webrtc_not_available`: The region of this endpoint does not offer the WebRTC transport. Use the `websocket` transport.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 400
+                error_type: invalid_request
+                message: Invalid request.
+                validation_errors:
+                  - error_type: value_error
+                    location: body
+                    message: Value error, The requested voice is not available for this model.
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#invalid-request
+        '401': &id001
+          description: Authentication error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 401
+                error_type: unauthenticated
+                message: Incorrect API key provided. You can get an API key at https://console.soniox.com
+                validation_errors: []
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#unauthenticated
+        '402': &id004
+          description: |-
+            Payment required.
+
+            Error types:
+            - `organization_balance_exhausted`: The organization's prepaid balance is exhausted. [Top up the balance](https://console.soniox.com/org/billing/overview) or enable autopay.
+            - `organization_monthly_budget_exhausted`: The organization reached its monthly budget. [Raise the budget](https://console.soniox.com/org/limits), or retry next month.
+            - `project_monthly_budget_exhausted`: The project reached its monthly budget. [Raise the budget](https://console.soniox.com/org/projects/limits), or retry next month.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 402
+                error_type: organization_balance_exhausted
+                message: Organization balance exhausted. Please either add funds manually or enable autopay.
+                validation_errors: []
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#organization-balance-exhausted
+        '403': &id002
+          description: |-
+            Permission denied.
+
+            Error types:
+            - `interactions_not_available_in_region`: The region of this endpoint does not offer interactions. Use the endpoint of a region that does.
+            - `permission_denied`: The API key does not have permission for interactions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 403
+                error_type: permission_denied
+                message: The API key does not have permission for this product. Edit the key's permissions at https://console.soniox.com
+                validation_errors: []
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#permission-denied
+        '429': &id005
+          description: |-
+            Rate / capacity limit exceeded.
+
+            Error types:
+            - `limit_exceeded`: The project or organization reached its limit of requests per minute, or of stored interactions. `message` indicates the limit. Retry later, or delete interactions that are no longer needed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 429
+                error_type: limit_exceeded
+                message: Total interaction count limit for your organization has been exceeded. Please delete some.
+                validation_errors: []
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#limit-exceeded
+        '500': &id003
+          description: Internal server error.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 500
+                error_type: internal_error
+                message: The server encountered an error. Please try again. If the issue persists contact support@soniox.com.
+                validation_errors: []
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#internal-error
+      tags:
+        - Interactions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInteractionPayload'
+            example:
+              model: omnio-v1
+              voice: Emma
+              instructions: You are the booking assistant inside the Elm Street Dental app. Confirm the date, time and location before booking.
+              opening:
+                mode: agent
+              typing_enabled: true
+              user_events_enabled: true
+              timezone: America/Chicago
+              tools:
+                - type: webhook
+                  name: find_slots
+                  description: Find free appointment slots after a given time.
+                  parameters:
+                    type: object
+                    properties:
+                      after:
+                        type: string
+                  url: https://booking.example.com/find
+                  headers:
+                    Authorization: Bearer sk_live_...
+              client_reference_id: user_8812
+        required: true
+      security:
+        - PublicApiAuth: []
+      description: |-
+        Clients can use this endpoint to create an interaction for a client to connect to. The server returns the WebSocket URL of the interaction and a single-use temporary API key. A backend service can pass both to a client that must not hold the Soniox Project API key, such as a browser. The client must connect before `expires_at`. Otherwise the server ends the interaction with the end reason `never_connected`.
+
+        A backend service can also create an interaction and connect to it in one step: the backend service opens the WebSocket with its Soniox Project API key, and sends a `create` message. See [WebSocket API](https://docs.soniox.com/api-reference/interactions/websocket-api).
+    get:
+      operationId: list_interactions
+      summary: List interactions
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            default: 100
+            description: The maximum number of interactions that the server returns in one page. The server ignores `limit` when the client sets `cursor`, and uses the limit of the request that returned the first page.
+            maximum: 1000
+            minimum: 1
+            title: Limit
+            type: integer
+          required: false
+          description: The maximum number of interactions that the server returns in one page. The server ignores `limit` when the client sets `cursor`, and uses the limit of the request that returned the first page.
+        - in: query
+          name: cursor
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            description: The `next_page_cursor` of the previous page. If the client leaves out `cursor`, the server returns the first page.
+            title: Cursor
+          required: false
+          description: The `next_page_cursor` of the previous page. If the client leaves out `cursor`, the server returns the first page.
+      responses:
+        '200':
+          description: A page of interactions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListInteractionsResponse'
+              example:
+                interactions:
+                  - interaction_id: 3f9d1c2e-7b0a-4f7e-9a51-2c64d0b8e1aa
+                    model: omnio-v1
+                    created_at: '2026-11-18T15:03:12Z'
+                    connected_at: '2026-11-18T15:03:13Z'
+                    ended_at: '2026-11-18T15:07:41Z'
+                    duration_ms: 268000
+                    max_duration_ms: 3600000
+                    status: completed
+                    end_reason: client_stop
+                    end_reason_message:
+                    client_reference_id: user_8812
+                    resumed_from:
+                next_page_cursor: cursor_or_null
+        '400': &id009
+          description: |-
+            Invalid request.
+
+            Error types:
+            - `invalid_cursor`: The `cursor` parameter is invalid. Omit `cursor` to start pagination from the beginning.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 400
+                error_type: invalid_cursor
+                message: The `cursor` parameter is invalid. Omit `cursor` to start pagination from the beginning.
+                validation_errors: []
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#invalid-cursor
+        '401': *id001
+        '403': *id002
+        '429': &id007
+          description: |-
+            Rate limit exceeded.
+
+            Error types:
+            - `limit_exceeded`: The project or organization reached its limit of requests per minute for interactions. `message` indicates the limit. Retry later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 429
+                error_type: limit_exceeded
+                message: Requests per minute limit for interaction management has been exceeded for your organization.
+                validation_errors: []
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#limit-exceeded
+        '500': *id003
+      description: Clients can use this endpoint to list the interactions of the project, newest first. The server returns the interactions in pages. The items of the list do not include the configuration of each interaction. The client can get a single interaction to read its configuration.
+      tags:
+        - Interactions
+      security:
+        - PublicApiAuth: []
+  /v1/interactions/{interaction_id}/resume:
+    post:
+      operationId: resume_interaction
+      summary: Resume interaction
+      parameters:
+        - &id006
+          in: path
+          name: interaction_id
+          schema:
+            format: uuid
+            type: string
+          required: true
+          description: The ID of the interaction.
+      responses:
+        '201':
+          description: The server created the new interaction.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateInteractionResponse'
+              example:
+                interaction_id: 8a1e44c0-2f6b-4d1c-b3a9-5e7f90c2d6b1
+                model: omnio-v1
+                ws_url: wss://interactions-rt.soniox.com/v1/interactions-websocket?interaction_id=8a1e44c0-2f6b-4d1c-b3a9-5e7f90c2d6b1
+                temp_api_key: snx_temp_AcsDGHvigal7tHRzzzqJI7EdJ5CFwk9C0PtXN_s_cUKJ.Oo1TyosFa7b3rgAcXA2bayqBFO7667gXROEu0mH0U4vgvlNzCqVGgTzitabbXlK7FKH-sSy0F1NKI1OOJzQaAw.YPj4oA
+                max_duration_ms: 3600000
+                expires_at: '2026-11-18T15:04:12Z'
+                resumed_from: 3f9d1c2e-7b0a-4f7e-9a51-2c64d0b8e1aa
+        '400':
+          description: |-
+            Invalid request.
+
+            Error types:
+            - `invalid_request`: The request body is invalid. `validation_errors` lists each problem.
+            - `model_not_available`: The model of the interaction is no longer available. Create a new interaction instead.
+            - `voice_not_found`, `voice_not_ready`, `voice_not_prepared`, `voice_failed`: The cloned voice of the interaction can no longer be used, for example because it was deleted.
+            - `webrtc_not_available`: The region of this endpoint does not offer the WebRTC transport. Create a new interaction with the `websocket` transport instead.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 400
+                error_type: invalid_request
+                message: Invalid request.
+                validation_errors:
+                  - error_type: value_error
+                    location: body.timezone
+                    message: Value error, Invalid timezone.
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#invalid-request
+        '401': *id001
+        '402': *id004
+        '403': *id002
+        '404':
+          description: |-
+            Interaction not found.
+
+            Error types:
+            - `interaction_not_found`: The project has no interaction with this ID, or no client ever connected to the interaction.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 404
+                error_type: interaction_not_found
+                message: No interaction with this ID exists in your project. The interaction may have expired, the ID may be incorrect, or it may belong to a different project.
+                validation_errors: []
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#interaction-not-found
+        '409':
+          description: |-
+            Interaction cannot be resumed.
+
+            Error types:
+            - `interaction_in_progress`: The interaction has not ended, or is still waiting for a client to connect. Retry after the interaction ends.
+            - `interaction_not_resumable`: The interaction was created with an earlier version of the API. Create a new interaction instead.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 409
+                error_type: interaction_in_progress
+                message: This interaction is still in progress. Wait for it to end, then try again.
+                validation_errors: []
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#interaction-in-progress
+        '429': *id005
+        '500': *id003
+      description: |-
+        Clients can use this endpoint to create a new interaction that continues an ended interaction. Omnio picks up the conversation so far, including the earlier interactions in the chain of resumed interactions. The conversation of an interaction that the client deleted with `detach_continuations` is no longer part of the chain.
+
+        The new interaction keeps the model, instructions, voice, tools, languages and audio formats of the interaction it resumes. The request body can set only the parameters of the new connection. If the client leaves out a field, the new interaction keeps the value of the interaction it resumes.
+
+        The client can resume only an interaction that has ended, and that a client connected to. The server returns the new interaction with a temporary API key, as for [Create interaction](https://docs.soniox.com/api-reference/interactions/create_interaction).
+      tags:
+        - Interactions
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResumeInteractionPayload'
+            example:
+              opening:
+                mode: agent
+              timezone: Europe/Ljubljana
+        required: true
+      security:
+        - PublicApiAuth: []
+  /v1/interactions/{interaction_id}:
+    get:
+      operationId: get_interaction
+      summary: Get interaction
+      parameters:
+        - *id006
+      responses:
+        '200':
+          description: The interaction.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InteractionResponse'
+              example:
+                interaction_id: 3f9d1c2e-7b0a-4f7e-9a51-2c64d0b8e1aa
+                model: omnio-v1
+                created_at: '2026-11-18T15:03:12Z'
+                connected_at: '2026-11-18T15:03:13Z'
+                ended_at: '2026-11-18T15:07:41Z'
+                duration_ms: 268000
+                max_duration_ms: 3600000
+                status: completed
+                end_reason: client_stop
+                end_reason_message:
+                client_reference_id: user_8812
+                resumed_from:
+                config:
+                  instructions: You are the booking assistant of Elm Street Dental. ...
+                  voice: Emma
+                  recognition_context:
+                    terms:
+                      - Invisalign
+                      - Dr. Okafor
+                  language_hints:
+                    - en
+                  initial_language:
+                  single_language:
+                  opening:
+                    mode: agent
+                    text: ''
+                  tools:
+                    - type: webhook
+                      name: find_slots
+                      description: Find free appointment slots.
+                      parameters:
+                        type: object
+                        properties:
+                          after:
+                            type: string
+                      url: https://booking.example.com/find
+                      headers:
+                        Authorization: '******'
+                      timeout_seconds: 10
+                      send_session_headers: true
+                  timezone: America/Chicago
+                  typing_enabled: true
+                  user_events_enabled: true
+                  system_events_enabled: false
+                  input_audio_format: pcm_s16le
+                  input_sample_rate: 16000
+                  input_num_channels:
+                  output_audio_format: pcm_s16le
+                  output_sample_rate: 24000
+                  return_timestamps: false
+        '401': *id001
+        '403': *id002
+        '404': &id008
+          description: |-
+            Interaction not found.
+
+            Error types:
+            - `interaction_not_found`: The project has no interaction with this ID.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 404
+                error_type: interaction_not_found
+                message: No interaction with this ID exists in your project. The interaction may have expired, the ID may be incorrect, or it may belong to a different project.
+                validation_errors: []
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#interaction-not-found
+        '429': *id007
+        '500': *id003
+      description: |-
+        Clients can use this endpoint to retrieve an interaction: its status, its timing, its end reason, and the configuration that it runs with. The server masks the URLs and the header values of `webhook` tools and `mcp` servers in the configuration.
+      tags:
+        - Interactions
+      security:
+        - PublicApiAuth: []
+    delete:
+      operationId: delete_interaction
+      summary: Delete interaction
+      parameters:
+        - *id006
+        - in: query
+          name: detach_continuations
+          schema:
+            default: false
+            type: boolean
+          required: false
+          description: If `true`, the server deletes the interaction even if other interactions resumed it.
+      responses:
+        '204':
+          description: The server deleted the interaction.
+        '401': *id001
+        '403': *id002
+        '404': *id008
+        '409':
+          description: |-
+            Interaction cannot be deleted.
+
+            Error types:
+            - `interaction_in_progress`: A client is connected to the interaction. Retry after the interaction ends.
+            - `interaction_has_continuations`: Other interactions resumed this interaction. Delete those first, or set `detach_continuations=true`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 409
+                error_type: interaction_has_continuations
+                message: This interaction has been resumed, and its conversation seeds the interactions that resumed it. Delete those interactions first, or set detach_continuations=true to delete only this interaction.
+                validation_errors: []
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#interaction-has-continuations
+        '429': *id007
+        '500': *id003
+      description: |-
+        Clients can use this endpoint to permanently delete an interaction and its transcript. The client can delete an interaction that has ended, or an interaction that no client has connected to yet. After the server deletes an interaction that no client has connected to, the temporary API key of the interaction no longer admits a connection.
+
+        The history of an interaction that resumed this interaction includes the conversation of this interaction. The server therefore deletes an interaction that other interactions resumed only if the client sets `detach_continuations=true`. The interactions that resumed the deleted interaction keep their own transcripts, but a later resume of them no longer includes the conversation of the deleted interaction.
+      tags:
+        - Interactions
+      security:
+        - PublicApiAuth: []
+  /v1/interactions/{interaction_id}/transcript:
+    get:
+      operationId: get_interaction_transcript
+      summary: Get interaction transcript
+      parameters:
+        - *id006
+        - in: query
+          name: limit
+          schema:
+            default: 100
+            description: The maximum number of transcript items that the server returns in one page. The server ignores `limit` when the client sets `cursor`, and uses the limit of the request that returned the first page.
+            maximum: 1000
+            minimum: 1
+            title: Limit
+            type: integer
+          required: false
+          description: The maximum number of transcript items that the server returns in one page. The server ignores `limit` when the client sets `cursor`, and uses the limit of the request that returned the first page.
+        - in: query
+          name: sort
+          schema:
+            enum:
+              - sequence_asc
+              - sequence_desc
+            default: sequence_asc
+            type: string
+            description: The order of the items. With `sequence_asc`, the server returns the oldest items first, and with `sequence_desc`, the most recent items first. The server ignores `sort` when the client sets `cursor`, and keeps the order of the request that returned the first page.
+          required: false
+          description: The order of the items. With `sequence_asc`, the server returns the oldest items first, and with `sequence_desc`, the most recent items first. The server ignores `sort` when the client sets `cursor`, and keeps the order of the request that returned the first page.
+        - in: query
+          name: cursor
+          schema:
+            anyOf:
+              - type: string
+              - type: 'null'
+            description: The `next_page_cursor` of the previous page. If the client leaves out `cursor`, the server returns the first page.
+            title: Cursor
+          required: false
+          description: The `next_page_cursor` of the previous page. If the client leaves out `cursor`, the server returns the first page.
+      responses:
+        '200':
+          description: A page of the transcript.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetInteractionTranscriptResponse'
+              example:
+                transcript:
+                  - type: agent_output
+                    text: Hi, Elm Street Dental. How can I help?
+                  - type: user_input
+                    text: Can I move my cleaning to Thursday?
+                    typed: false
+                  - type: tool_call
+                    call_id: call_find_slots_1
+                    name: find_slots
+                    arguments: '{"after":"Thursday"}'
+                  - type: agent_output
+                    text: Sure, let me look.
+                  - type: tool_result
+                    call_id: call_find_slots_1
+                    status: ok
+                    output: '{"slots":["slot_42","slot_43"]}'
+                  - type: event
+                    source: user
+                    content: '{"type":"appointment_selected","id":"slot_42"}'
+                  - type: agent_output
+                    text: Thursday at ten it is. You'll get
+                  - type: interruption
+                  - type: user_input
+                    text: Actually, can you make it eleven?
+                    typed: false
+                next_page_cursor:
+        '400': *id009
+        '401': *id001
+        '403': *id002
+        '404': *id008
+        '409':
+          description: |-
+            Interaction in progress.
+
+            Error types:
+            - `interaction_in_progress`: The interaction has not ended, or is still waiting for a client to connect. Retry after the interaction ends.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+              example:
+                status_code: 409
+                error_type: interaction_in_progress
+                message: This interaction is still in progress. Wait for it to end, then try again.
+                validation_errors: []
+                request_id: 3d37a3bd-5078-47ee-a369-b204e3bbedda
+                more_info: https://docs.soniox.com/api-reference/errors#interaction-in-progress
+        '429': *id007
+        '500': *id003
+      description: |-
+        Clients can use this endpoint to retrieve the conversation of the interaction as transcript items, oldest first. The client can set `sort=sequence_desc` to start from the most recent item. The server returns the transcript in pages: the client can pass `next_page_cursor` back as `cursor` until `next_page_cursor` is `null`. The transcript leaves out Omnio's outputs of which the user heard nothing.
+
+        The server returns the transcript only after the interaction has ended. During the interaction, the client receives the conversation as it happens, over the connection of the interaction.
+
+        The transcript of a resumed interaction holds only the items that the interaction added. To show a whole conversation across resumed interactions, the client can follow `resumed_from` back, and read the transcript of each interaction.
+      tags:
+        - Interactions
+      security:
+        - PublicApiAuth: []
+  /v1/interaction-models:
+    get:
+      operationId: get_interaction_models
+      summary: Get interaction models
+      parameters: []
+      responses:
+        '200':
+          description: The available interaction models.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetInteractionModelsResponse'
+              example:
+                models:
+                  - id: omnio-v1
+                    name: Omnio v1
+                    voices:
+                      - id: Emma
+                        description: Offhand British delivery with a light lift at the ends of lines.
+                        gender: female
+                        age: young
+                        accent: british
+                        use_case:
+                          - conversational
+                          - social_media
+                        style:
+                          - bright
+                          - friendly
+                          - energetic
+                    languages:
+                      - code: en
+                        name: English
+                      - code: de
+                        name: German
+                      - code: es
+                        name: Spanish
+        '401': *id001
+        '403': *id002
+        '429': *id007
+        '500': *id003
+      description: Clients can use this endpoint to retrieve the available interaction models, with the Soniox voices and the languages of each model.
+      tags:
+        - Interactions
+      security:
+        - PublicApiAuth: []
 components:
   schemas:
     Voice:
@@ -3247,7 +3898,7 @@ components:
     VoiceModel:
       properties:
         model:
-          description: Name of the model.
+          description: Name of the model, a TTS model or an interaction model.
           title: Model
           type: string
         status:
@@ -3312,7 +3963,7 @@ components:
           anyOf:
           - type: string
           - type: 'null'
-          description: The model to prepare this voice for. If omitted, the voice is prepared for every available model it is not ready for yet.
+          description: The model to prepare this voice for, a TTS model or an interaction model. If omitted, the voice is prepared for every available model it is not ready for yet.
           title: Model
       title: RecomputeVoicePayload
       type: object
@@ -4581,6 +5232,10 @@ components:
           description: Maximum endpoint_latency_adjustment_level the model accepts. Valid levels are 0 (no adjustment) through this value; 0 means the feature is unsupported.
           title: Endpoint Latency Adjustment Max Level
           type: integer
+        supports_agent_text_input:
+          description: Whether the model accepts agent text input on real-time sessions.
+          title: Supports Agent Text Input
+          type: boolean
         translation_targets:
           description: List of supported one-way translation targets. If list is empty, check for one_way_translation field
           items:
@@ -4617,6 +5272,7 @@ components:
         - supports_endpoint_sensitivity
         - supports_endpoint_latency_adjustment
         - endpoint_latency_adjustment_max_level
+        - supports_agent_text_input
         - translation_targets
         - two_way_translation_pairs
         - one_way_translation
@@ -4908,10 +5564,6 @@ components:
         supports_timestamps:
           title: Does this model support returning timestamps for generated audio?
           type: boolean
-        supports_voice_cloning:
-          description: Whether the model supports voice cloning, that is voices created with `POST /v1/voices`.
-          title: Supports Voice Cloning
-          type: boolean
         voice_cloning_max_audio_duration_ms:
           anyOf:
             - type: integer
@@ -4945,7 +5597,6 @@ components:
         - languages
         - voices
         - supports_timestamps
-        - supports_voice_cloning
         - voice_cloning_max_audio_duration_ms
         - supports_speed_adjustment
         - speed_min
@@ -5334,6 +5985,18 @@ components:
         output_audio_duration_ms:
           title: Output Audio Duration Ms
           type: integer
+        duration_ms:
+          description: Billed duration of the request, in milliseconds, for models billed by duration (such as interaction models). `0` for other models.
+          title: Duration Ms
+          type: integer
+        input_agent_text_tokens:
+          description: Input tokens from agent text sent to real-time Speech-to-Text. `0` when none was sent.
+          title: Input Agent Text Tokens
+          type: integer
+        input_recognition_context_tokens:
+          description: Tokens of the recognition context of an interaction. Not included in `input_text_tokens`. `0` for a request that is not an interaction.
+          title: Input Recognition Context Tokens
+          type: integer
         cost_usd:
           title: Cost Usd
           type: string
@@ -5355,6 +6018,18 @@ components:
         output_audio_cost_usd:
           title: Output Audio Cost Usd
           type: string
+        duration_cost_usd:
+          description: Cost of the billed duration, in USD, for models billed by duration. `0` for other models.
+          title: Duration Cost Usd
+          type: string
+        input_agent_text_cost_usd:
+          description: Cost of the agent text input tokens, in USD.
+          title: Input Agent Text Cost Usd
+          type: string
+        input_recognition_context_cost_usd:
+          description: Cost of the recognition context tokens, in USD. Part of `input_cost_usd`.
+          title: Input Recognition Context Cost Usd
+          type: string
       required:
         - uuid
         - request_scope
@@ -5368,6 +6043,9 @@ components:
         - output_text_tokens
         - output_audio_tokens
         - output_audio_duration_ms
+        - duration_ms
+        - input_agent_text_tokens
+        - input_recognition_context_tokens
         - cost_usd
         - input_cost_usd
         - input_text_cost_usd
@@ -5375,6 +6053,9 @@ components:
         - output_cost_usd
         - output_text_cost_usd
         - output_audio_cost_usd
+        - duration_cost_usd
+        - input_agent_text_cost_usd
+        - input_recognition_context_cost_usd
       title: UsageLogEntry
       type: object
     GetUsageSummaryResponse:
@@ -5422,7 +6103,7 @@ components:
           title: Total Output Cost Usd
           type: string
         total_duration_cost_usd:
-          description: Total cost over the window for models billed by session duration rather than by tokens, in USD. `0` for Speech-to-Text and Text-to-Speech models.
+          description: Total cost of the billed duration over the window, in USD. `0` for Speech-to-Text and Text-to-Speech models.
           title: Total Duration Cost Usd
           type: string
         total_api_cost_usd:
@@ -5501,6 +6182,14 @@ components:
           description: Billed session duration over the window, in milliseconds, for models billed by duration. `0` for Speech-to-Text and Text-to-Speech models.
           title: Total Duration Ms
           type: integer
+        total_input_agent_text_tokens:
+          description: Agent text input tokens sent to real-time Speech-to-Text over the window.
+          title: Total Input Agent Text Tokens
+          type: integer
+        total_input_recognition_context_tokens:
+          description: Recognition context tokens of interactions over the window.
+          title: Total Input Recognition Context Tokens
+          type: integer
         num_requests:
           description: Number of requests per day, aligned to `days`.
           items:
@@ -5549,6 +6238,18 @@ components:
             type: integer
           title: Duration Ms
           type: array
+        input_agent_text_tokens:
+          description: Agent text input tokens per day, aligned to `days`.
+          items:
+            type: integer
+          title: Input Agent Text Tokens
+          type: array
+        input_recognition_context_tokens:
+          description: Recognition context tokens of interactions per day, aligned to `days`.
+          items:
+            type: integer
+          title: Input Recognition Context Tokens
+          type: array
       required:
         - days
         - total_cost_usd
@@ -5571,6 +6272,8 @@ components:
         - total_output_audio_tokens
         - total_output_audio_duration_ms
         - total_duration_ms
+        - total_input_agent_text_tokens
+        - total_input_recognition_context_tokens
         - num_requests
         - input_text_tokens
         - input_audio_tokens
@@ -5579,6 +6282,8 @@ components:
         - output_audio_tokens
         - output_audio_duration_ms
         - duration_ms
+        - input_agent_text_tokens
+        - input_recognition_context_tokens
       title: UsageSummaryEntry
       type: object
     GetConcurrencyLimitsResponse:
@@ -5612,9 +6317,14 @@ components:
         tts_concurrent:
           title: Tts Concurrent
           type: integer
+        interaction_concurrent:
+          description: Connected Soniox Omnio interactions.
+          title: Interaction Concurrent
+          type: integer
       required:
         - transcribe_concurrent
         - tts_concurrent
+        - interaction_concurrent
       title: CurrentValues
       type: object
     LimitValues:
@@ -5630,9 +6340,16 @@ components:
             - type: integer
             - type: 'null'
           title: Tts Concurrent
+        interaction_concurrent:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          description: Maximum number of interactions connected at the same time.
+          title: Interaction Concurrent
       required:
         - transcribe_concurrent
         - tts_concurrent
+        - interaction_concurrent
       title: LimitValues
       type: object
     GetConcurrentStreamsHistoryResponse:
@@ -5640,7 +6357,7 @@ components:
         kind:
           allOf:
             - $ref: '#/components/schemas/ConcurrentStreamKind'
-          description: Stream kind these entries describe (`stt` or `tts`).
+          description: Stream kind these entries describe (`stt`, `tts` or `interaction`).
         entries:
           description: Per-period concurrent stream aggregates for the authenticated project, ordered by `period_start` ascending. Every aggregation period in the requested window is returned, with no gaps. Periods with no recorded activity have every field set to `0`.
           items:
@@ -5697,6 +6414,7 @@ components:
       enum:
         - stt
         - tts
+        - interaction
       title: ConcurrentStreamKind
       type: string
     GetOrganizationResponse:
@@ -6146,6 +6864,10 @@ components:
           description: Cloned voices in total.
           title: Voices Total Count
           type: integer
+        interaction_rpm:
+          description: Interaction requests that may be made per minute.
+          title: Interaction Rpm
+          type: string
         webhooks_concurrent:
           description: Webhook deliveries in flight at once.
           title: Webhooks Concurrent
@@ -6165,6 +6887,7 @@ components:
         - files_total_count
         - voices_rpm
         - voices_total_count
+        - interaction_rpm
         - webhooks_concurrent
       title: RegionLimitsEntry
       type: object
@@ -6243,6 +6966,1245 @@ components:
         - monthly_budget_usd
       title: ProjectMonthlyUsageEntry
       type: object
+    CreateInteractionPayload:
+      description: The configuration of the interaction. The WebSocket `create` message takes the same fields, except `connect_timeout_ms`. If a field is invalid, the server responds with `400` and the error type `invalid_request`, lists each problem in `validation_errors`, and does not create an interaction.
+      properties:
+        instructions:
+          maxLength: 32000
+          minLength: 1
+          type: string
+          title: Instructions
+          description: Instructions that define Omnio's role, behavior, business rules and procedures. The tool definitions count toward the same maximum length. See [Instructions](https://docs.soniox.com/omnio/instructions).
+        voice:
+          maxLength: 128
+          minLength: 1
+          title: Voice
+          type: string
+          description: 'Voice that Omnio speaks with: the `id` of a Soniox voice of the model, or the ID of a cloned voice of the project. See [Voices](https://docs.soniox.com/omnio/voices).'
+        speed:
+          anyOf:
+            - maximum: 1.3
+              minimum: 0.7
+              type: number
+            - type: 'null'
+          title: Speed
+          description: Speaking speed, where 1 is the normal speed of the voice. Applies to the whole interaction. If not set, the default speed of the model is used. See [Speed](https://docs.soniox.com/omnio/voices#speed).
+        recognition_context:
+          anyOf:
+            - $ref: '#/components/schemas/RecognitionContext'
+            - type: 'null'
+          description: Domain, names and terms that the user may say, to help Omnio recognize the speech of the user. Limited to the [maximum size of recognition context](https://docs.soniox.com/omnio/limits-and-quotas#max-recognition-context-size) of the model. See [Recognition context](https://docs.soniox.com/omnio/recognition-context).
+        language_hints:
+          items:
+            maxLength: 10
+            type: string
+          maxItems: 20
+          title: Language Hints
+          type: array
+          uniqueItems: true
+          description: Languages that the user is expected to speak, as codes from the `languages` of the model. Up to 20. Hints improve recognition and do not limit the languages that Omnio speaks. In a single-language interaction, only the initial language can be set. See [Languages](https://docs.soniox.com/omnio/languages).
+        initial_language:
+          anyOf:
+            - maxLength: 10
+              type: string
+            - type: 'null'
+          title: Initial Language
+          description: Language that Omnio starts the interaction in, as a code from the `languages` of the model. If not set, the first language hint is used, or English if there are no hints. See [Languages](https://docs.soniox.com/omnio/languages).
+        single_language:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: Single Language
+          description: When `true`, Omnio keeps the whole interaction in the initial language. When `false`, Omnio answers in the language that the user speaks. If not set, Omnio follows the language of the user, unless the model runs every interaction in a single language. See [Languages](https://docs.soniox.com/omnio/languages).
+        opening:
+          allOf:
+            - $ref: '#/components/schemas/InteractionOpening'
+          description: The party that speaks first when the interaction starts. See [Opening](https://docs.soniox.com/omnio/opening).
+        tools:
+          items:
+            discriminator:
+              mapping:
+                function: '#/components/schemas/FunctionTool'
+                mcp: '#/components/schemas/McpServer'
+                webhook: '#/components/schemas/WebhookTool'
+              propertyName: type
+            oneOf:
+              - $ref: '#/components/schemas/FunctionTool'
+              - $ref: '#/components/schemas/WebhookTool'
+              - $ref: '#/components/schemas/McpServer'
+          maxItems: 64
+          title: Tools
+          type: array
+          description: 'Tools that Omnio can call: `function` tools, which the connected client runs, and `webhook` tools and `mcp` servers, which Soniox calls over HTTPS. Up to 64 tools, including at most 8 MCP servers. The tool definitions share the 32,000-character limit with `instructions`. If the tools cannot be set up when the interaction starts, the interaction ends with `tool_setup_failed`. See [Tools](https://docs.soniox.com/omnio/tools) and [Limits & quotas](https://docs.soniox.com/omnio/limits-and-quotas#max-tools).'
+        timezone:
+          anyOf:
+            - maxLength: 64
+              type: string
+            - type: 'null'
+          title: Timezone
+          description: IANA time zone of the user, for example `Europe/Ljubljana`, for the current date and local time. If not set, UTC is used.
+        typing_enabled:
+          default: false
+          title: Typing Enabled
+          type: boolean
+          description: 'When `true`, the user can type: the server accepts `user_text` messages. When `false`, the server rejects them with `user_text_rejected`.'
+        user_events_enabled:
+          default: false
+          title: User Events Enabled
+          type: boolean
+          description: When `true`, the server accepts `event` messages with the `source` `user`. When `false`, the server rejects them with `event_rejected`.
+        system_events_enabled:
+          default: false
+          title: System Events Enabled
+          type: boolean
+          description: When `true`, the server accepts `event` messages with the `source` `system`. When `false`, the server rejects them with `event_rejected`.
+        input_audio_format:
+          default: pcm_s16le
+          enum:
+            - auto
+            - mulaw
+            - alaw
+            - pcm_s8
+            - pcm_u8
+            - pcm_s16le
+            - pcm_s16be
+            - pcm_u16le
+            - pcm_u16be
+            - pcm_s24le
+            - pcm_s24be
+            - pcm_u24le
+            - pcm_u24be
+            - pcm_s32le
+            - pcm_s32be
+            - pcm_u32le
+            - pcm_u32be
+            - pcm_f32le
+            - pcm_f32be
+            - pcm_f64le
+            - pcm_f64be
+          title: Input Audio Format
+          type: string
+          description: Format of the audio that the client sends. With `auto`, the container format is detected from the stream (aac, aiff, amr, asf, flac, mp3, ogg, wav, webm). The other values are raw encodings.
+        input_sample_rate:
+          anyOf:
+            - enum:
+                - 8000
+                - 16000
+                - 24000
+                - 44100
+                - 48000
+              type: integer
+            - type: 'null'
+          title: Input Sample Rate
+          description: Sample rate of the audio that the client sends, in Hz, for raw formats. If not set, 16000. Leave unset with `auto`.
+        input_num_channels:
+          anyOf:
+            - maximum: 2
+              minimum: 1
+              type: integer
+            - type: 'null'
+          title: Input Num Channels
+          description: 'Number of channels of the audio that the client sends, for raw formats: 1 or 2. Stereo is mixed down to mono. If not set, 1. Leave unset with `auto`.'
+        output_audio_format:
+          default: pcm_s16le
+          enum:
+            - pcm_f32le
+            - pcm_s16le
+            - mulaw
+            - alaw
+            - wav
+            - aac
+            - mp3
+            - opus
+            - flac
+          title: Output Audio Format
+          type: string
+          description: Format of the audio of Omnio's output.
+        output_sample_rate:
+          anyOf:
+            - enum:
+                - 8000
+                - 16000
+                - 24000
+                - 44100
+                - 48000
+              type: integer
+            - type: 'null'
+          title: Output Sample Rate
+          description: Sample rate of the audio of Omnio's output, in Hz. If not set, 8000 for `mulaw` and `alaw`, and 24000 for the other formats. `mulaw` and `alaw` support only 8000, `flac`, `aac` and `mp3` do not support 8000, and `opus` does not support 44100. See [Audio formats](https://docs.soniox.com/omnio/audio-formats#omnios-speech).
+        return_timestamps:
+          default: false
+          title: Return Timestamps
+          type: boolean
+          description: When `true`, `agent_output_audio` messages include per-character timestamps.
+        voice_isolation_enabled:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: Voice Isolation Enabled
+          description: When `true`, Omnio removes background noise and the voices of other people from the audio of the user. If not set, the default of the model is used. Disable voice isolation when several people share one microphone and Omnio should hear every speaker, or when the application already cleans the audio.
+        transport:
+          default: websocket
+          enum:
+            - websocket
+            - webrtc
+          title: Transport
+          type: string
+          description: 'Transport that carries the audio of the interaction. With `websocket`, the client sends and receives the audio over `ws_url`. With `webrtc`, the client connects a WebRTC peer connection with `webrtc_url` and `ice_servers`, and the audio formats are fixed: `pcm_s16le` at 16000 Hz, mono, for the input, and at 48000 Hz for the output. See [WebRTC](https://docs.soniox.com/omnio/webrtc).'
+        model:
+          description: Interaction model, for example `omnio-v1`. See [Get interaction models](https://docs.soniox.com/api-reference/interactions/get_interaction_models).
+          title: Model
+          type: string
+        max_duration_ms:
+          default: 3600000
+          maximum: 7200000
+          minimum: 1000
+          title: Max Duration Ms
+          type: integer
+          description: Maximum time that the interaction can stay connected, in milliseconds. The interaction then ends with the end reason `max_duration`.
+        client_reference_id:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Identifier that the client chooses for the interaction, such as the ID of a user, a ticket or a call. Up to the [maximum length of client reference ID](https://docs.soniox.com/omnio/limits-and-quotas#max-client-reference-id-length).
+          title: Client Reference Id
+        history:
+          anyOf:
+            - items:
+                discriminator:
+                  mapping:
+                    agent_silence: '#/components/schemas/TranscriptAgentSilence'
+                    agent_output: '#/components/schemas/TranscriptAgentOutput'
+                    event: '#/components/schemas/TranscriptEvent'
+                    interruption: '#/components/schemas/TranscriptInterruption'
+                    tool_call: '#/components/schemas/TranscriptToolCall'
+                    tool_result: '#/components/schemas/TranscriptToolResult'
+                    user_input: '#/components/schemas/TranscriptUserInput'
+                  propertyName: type
+                oneOf:
+                  - $ref: '#/components/schemas/TranscriptUserInput'
+                  - $ref: '#/components/schemas/TranscriptAgentOutput'
+                  - $ref: '#/components/schemas/TranscriptAgentSilence'
+                  - $ref: '#/components/schemas/TranscriptInterruption'
+                  - $ref: '#/components/schemas/TranscriptEvent'
+                  - $ref: '#/components/schemas/TranscriptToolCall'
+                  - $ref: '#/components/schemas/TranscriptToolResult'
+              maxItems: 500
+              type: array
+            - type: 'null'
+          title: History
+          description: Earlier items of a conversation for Omnio to pick back up, in the shape of the items of the [transcript](https://docs.soniox.com/api-reference/interactions/get_interaction_transcript), so a transcript can be sent back unchanged. Up to 500 items and 50,000 characters. The items start the transcript of this interaction. See [Start from a history](https://docs.soniox.com/omnio/resume#start-from-a-history).
+        initial_state:
+          anyOf:
+            - additionalProperties:
+                anyOf:
+                  - maxLength: 4000
+                    type: string
+                    pattern: '[^\x00\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]'
+                    x-pattern-description: Not blank (has a character other than whitespace).
+                  - type: 'null'
+              maxProperties: 32
+              propertyNames:
+                pattern: ^[A-Za-z0-9_.-]{1,64}$
+              type: object
+            - type: 'null'
+          title: Initial State
+          description: State of the application when the interaction starts, by name, such as the open page or the selected item. Up to 32 names of 1 to 64 letters, digits, `_`, `.` or `-`. Each value is text of up to 4,000 bytes, or `null` for a part of the application that no longer exists. Update the state later with `state` messages. See [State](https://docs.soniox.com/omnio/state).
+        connect_timeout_ms:
+          default: 60000
+          maximum: 3600000
+          minimum: 1000
+          title: Connect Timeout Ms
+          type: integer
+          description: Time that a client has to connect to the interaction, in milliseconds. The temporary API key expires at the same time, returned as `expires_at`.
+      required:
+        - instructions
+        - voice
+        - model
+      title: CreateInteractionPayload
+      type: object
+      if:
+        properties:
+          transport:
+            const: webrtc
+        required:
+          - transport
+      then:
+        description: With the `webrtc` transport, the audio formats are fixed. The client can leave out each audio format field, or set the field to the value of the WebRTC transport.
+        properties:
+          input_audio_format:
+            const: pcm_s16le
+          input_sample_rate:
+            enum:
+              - 16000
+              - null
+          input_num_channels:
+            enum:
+              - 1
+              - null
+          output_audio_format:
+            const: pcm_s16le
+          output_sample_rate:
+            enum:
+              - 48000
+              - null
+      allOf:
+        - if:
+            properties:
+              input_audio_format:
+                const: auto
+            required:
+              - input_audio_format
+          then:
+            properties:
+              input_sample_rate:
+                type: 'null'
+              input_num_channels:
+                type: 'null'
+    ResumeInteractionPayload:
+      properties:
+        max_duration_ms:
+          default: 3600000
+          maximum: 7200000
+          minimum: 1000
+          title: Max Duration Ms
+          type: integer
+          description: The longest time that the interaction can stay connected, in milliseconds, from 1,000 to 7,200,000 (two hours). When the time runs out, the WebSocket server ends the interaction with the end reason `max_duration`. The new interaction does not inherit this value from the interaction it resumes.
+        opening:
+          anyOf:
+            - $ref: '#/components/schemas/InteractionOpening'
+            - type: 'null'
+          description: The party that speaks first when the new interaction starts. If the client sets `mode` to `agent` without `text`, Omnio picks the conversation back up. If the client leaves the field out, or sets it to `null`, the new interaction keeps the opening of the interaction it resumes. See [Opening](https://docs.soniox.com/omnio/opening).
+        timezone:
+          anyOf:
+            - maxLength: 64
+              type: string
+            - type: 'null'
+          title: Timezone
+          description: The IANA time zone of the user, for example `Europe/Ljubljana`. Omnio knows the current date and the local time in this time zone. The server rejects an unknown time zone with the error type `invalid_request`. If the client leaves the field out, or sets it to `null`, the new interaction keeps the time zone of the interaction it resumes.
+        speed:
+          anyOf:
+            - maximum: 1.3
+              minimum: 0.7
+              type: number
+            - type: 'null'
+          title: Speed
+          description: How fast Omnio speaks in the new interaction, from 0.7 to 1.3, where 1 is the normal speed of the voice. The client cannot change the speed during the interaction. If the client leaves the field out, or sets it to `null`, the new interaction keeps the speed of the interaction it resumes. The server rejects a speed outside the range with the error type `invalid_request`. See [Speed](https://docs.soniox.com/omnio/voices#speed).
+        typing_enabled:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: Typing Enabled
+          description: If `true`, the WebSocket server accepts `user_text` messages with the text that the user types, and Omnio knows that the user can type. If `false`, the WebSocket server rejects each `user_text` message with `user_text_rejected`. If the client leaves the field out, or sets it to `null`, the new interaction keeps the value of the interaction it resumes.
+        user_events_enabled:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: User Events Enabled
+          description: If `true`, the WebSocket server accepts `event` messages with the `source` `user`, which report actions of the user other than speech. If `false`, the WebSocket server rejects these events with `event_rejected`. If the client leaves the field out, or sets it to `null`, the new interaction keeps the value of the interaction it resumes.
+        system_events_enabled:
+          anyOf:
+            - type: boolean
+            - type: 'null'
+          title: System Events Enabled
+          description: If `true`, the WebSocket server accepts `event` messages with the `source` `system`, which report events that happen outside the conversation. If `false`, the WebSocket server rejects these events with `event_rejected`. If the client leaves the field out, or sets it to `null`, the new interaction keeps the value of the interaction it resumes.
+        client_reference_id:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: An identifier that the client chooses for the interaction, such as the ID of a user, a ticket or a call. The identifier must not exceed the [maximum length of client reference ID](https://docs.soniox.com/omnio/limits-and-quotas#max-client-reference-id-length). If the identifier is longer, the server rejects the configuration with the error type `invalid_request`. The new interaction does not inherit this value from the interaction it resumes.
+          title: Client Reference Id
+        initial_state:
+          anyOf:
+            - additionalProperties:
+                anyOf:
+                  - maxLength: 4000
+                    type: string
+                    pattern: '[^\x00\t-\r\x1c-\x20\x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]'
+                    x-pattern-description: Not blank (has a character other than whitespace).
+                  - type: 'null'
+              maxProperties: 32
+              propertyNames:
+                pattern: ^[A-Za-z0-9_.-]{1,64}$
+              type: object
+            - type: 'null'
+          title: Initial State
+          description: The state of the application as the new interaction starts, as in [Create interaction](https://docs.soniox.com/api-reference/interactions/create_interaction). The new interaction does not inherit the state of the interaction it resumes, which describes the application at an earlier time. The client can set a name to `null` to inform Omnio that a part of the application that the earlier interaction showed no longer exists. See [State](https://docs.soniox.com/omnio/state#resumed-interactions).
+        connect_timeout_ms:
+          default: 60000
+          maximum: 3600000
+          minimum: 1000
+          title: Connect Timeout Ms
+          type: integer
+          description: Time that a client has to connect to the interaction, in milliseconds. The temporary API key expires at the same time, returned as `expires_at`.
+      title: ResumeInteractionPayload
+      type: object
+      description: The parameters of the new connection. If the client leaves out a field, or sets it to `null`, the new interaction keeps the value of the interaction it resumes. The exceptions are `max_duration_ms`, `client_reference_id`, `initial_state` and `connect_timeout_ms`, which the new interaction does not inherit.
+    CreateInteractionResponse:
+      properties:
+        interaction_id:
+          format: uuid
+          title: Interaction Id
+          type: string
+          description: The ID of the interaction.
+        model:
+          title: Model
+          type: string
+          description: The interaction model that the interaction runs.
+        ws_url:
+          title: Ws Url
+          type: string
+          description: The WebSocket URL that the client must open. The URL already contains the `interaction_id` of the interaction.
+        temp_api_key:
+          title: Temp Api Key
+          type: string
+          description: The single-use temporary API key of the interaction. The client must pass the key when it opens `ws_url`, in the `Authorization` header or as a WebSocket subprotocol, and must not put the key in the URL. The key admits one connection, before `expires_at`.
+        max_duration_ms:
+          title: Max Duration Ms
+          type: integer
+          description: The longest time that the interaction can stay connected, in milliseconds.
+        expires_at:
+          format: date-time
+          title: Expires At
+          type: string
+          description: The time by which a client must connect. After this time, the temporary API key no longer admits a connection, and the server ends the interaction with the status `rejected` and the end reason `never_connected`.
+        resumed_from:
+          anyOf:
+            - format: uuid
+              type: string
+            - type: 'null'
+          title: Resumed From
+          description: The ID of the interaction that this interaction continues, if the client created this interaction by resuming another one. Otherwise `null`.
+        webrtc_url:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Webrtc Url
+          description: The URL to which the client must send the SDP offer of its WebRTC peer connection, if the interaction uses the `webrtc` transport. Otherwise `null`. The client must send the offer with `POST`, and must authenticate the request with `temp_api_key` as a bearer token. The interaction also accepts a connection on `ws_url`, for a client whose WebRTC connection fails. See [WebRTC](https://docs.soniox.com/omnio/webrtc).
+        ice_servers:
+          anyOf:
+            - items:
+                $ref: '#/components/schemas/IceServer'
+              type: array
+            - type: 'null'
+          title: Ice Servers
+          description: The TURN servers through which the WebRTC peer connection of the client must relay its media, if the interaction uses the `webrtc` transport. Otherwise `null`. The client can pass the list unchanged as `iceServers` of the `RTCPeerConnection`. The credentials stay valid for longer than the maximum duration of the interaction.
+      required:
+        - interaction_id
+        - model
+        - ws_url
+        - temp_api_key
+        - max_duration_ms
+        - expires_at
+      title: CreateInteractionResponse
+      type: object
+    IceServer:
+      description: A TURN server, in the shape of an entry of `iceServers` of an `RTCPeerConnection`.
+      properties:
+        urls:
+          items:
+            type: string
+          title: Urls
+          type: array
+          description: The URLs of the TURN server, for UDP, TCP and TLS.
+        username:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Username
+          description: The username of the TURN credential.
+        credential:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Credential
+          description: The password of the TURN credential.
+      required:
+        - urls
+      title: IceServer
+      type: object
+    InteractionOpening:
+      description: |-
+        The party that speaks first when the interaction starts.
+
+        - `user`: The user speaks first, and Omnio responds when the user addresses Omnio.
+        - `agent`: Omnio speaks first. If the client sets `text`, Omnio speaks the text word for word. Otherwise Omnio writes its own opening, which in a resumed interaction picks the conversation back up where it left off.
+
+        A resumed interaction opens as its own `opening` specifies, regardless of the party that spoke last in the conversation it resumes.
+      title: AgentOpening
+      type: object
+      oneOf:
+        - properties:
+            mode:
+              const: user
+              default: user
+              title: Mode
+              type: string
+              description: |-
+                `user` if Omnio waits for the user to speak first, or `agent` if Omnio opens the conversation.
+          not:
+            required:
+              - text
+            properties:
+              text:
+                minLength: 1
+        - properties:
+            mode:
+              const: agent
+              title: Mode
+              type: string
+              description: |-
+                `user` if Omnio waits for the user to speak first, or `agent` if Omnio opens the conversation.
+            text:
+              default: ''
+              maxLength: 1000
+              title: Text
+              type: string
+              description: Opening line that Omnio speaks word for word. Only with the `mode` `agent`. If empty, Omnio writes its own opening.
+          required:
+            - mode
+    RecognitionContext:
+      description: The domain, names and terms that help Omnio recognize the speech of the user correctly. The size of the context, which the server counts as the number of its characters plus the number of its entries, must not exceed the [maximum size of recognition context](https://docs.soniox.com/omnio/limits-and-quotas#max-recognition-context-size) of the model.
+      properties:
+        general:
+          anyOf:
+            - items:
+                $ref: '#/components/schemas/RecognitionContextItem'
+              type: array
+            - type: 'null'
+          description: Facts about the conversation as key-value pairs, for example the domain or the name of the user.
+          title: General
+        text:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: Background information about the conversation, as free text.
+          title: Text
+        terms:
+          anyOf:
+            - items:
+                type: string
+              type: array
+            - type: 'null'
+          description: Words and names that the user may say, for example product names or jargon.
+          title: Terms
+      title: RecognitionContext
+      type: object
+    RecognitionContextItem:
+      description: One fact about the conversation, as a key and a value.
+      properties:
+        key:
+          description: The key of the fact, for example `domain`.
+          title: Key
+          type: string
+        value:
+          description: The value of the fact, for example `dentistry`.
+          title: Value
+          type: string
+      required:
+        - key
+        - value
+      title: RecognitionContextItem
+      type: object
+    FunctionTool:
+      description: |-
+        A tool that the connected client runs. When Omnio calls the tool, the WebSocket server sends a `tool_call` message, and the client must answer with a `tool_result` message. If the client does not answer within `timeout_seconds`, the WebSocket server sends `tool_cancel`, and ends the call as failed.
+
+        The name of a tool must not start with `snx_`, in any case. `parameters` must be nested at most 64 levels deep, and must not contain NaN or Infinity.
+      properties:
+        name:
+          maxLength: 64
+          minLength: 1
+          pattern: ^[a-zA-Z0-9_.-]+$
+          title: Name
+          type: string
+          not:
+            pattern: ^[Ss][Nn][Xx]_
+          description: 'Name of the tool, unique within the interaction: letters, digits, `_`, `.` and `-`.'
+        description:
+          maxLength: 1024
+          title: Description
+          type: string
+          description: Description that informs Omnio what the tool does and when to use it.
+        parameters:
+          additionalProperties: true
+          title: Parameters
+          type: object
+          description: JSON Schema of the arguments of the tool, up to 12,000 characters when serialized.
+        type:
+          const: function
+          title: Type
+          type: string
+          description: The type of the tool, `function`.
+        timeout_seconds:
+          default: 60
+          minimum: 1
+          title: Timeout Seconds
+          type: integer
+          description: Time that the client has to answer a call with `tool_result`, in seconds.
+      required:
+        - name
+        - description
+        - parameters
+        - type
+      title: FunctionTool
+      type: object
+    WebhookTool:
+      description: |-
+        A tool that the WebSocket server runs. For each call, the WebSocket server sends the arguments as the JSON body of a POST request to `url`. If the endpoint responds with a 2xx status and a JSON body, Omnio reads the body as the result of the tool. If the endpoint responds with an error status or a body that is not JSON, or does not respond within `timeout_seconds`, the WebSocket server ends the call as failed, and informs Omnio of the failure.
+
+        The name of a tool must not start with `snx_`, in any case. `parameters` must be nested at most 64 levels deep, and must not contain NaN or Infinity. The client must not set `X-Soniox-` headers, which the server reserves.
+      properties:
+        name:
+          maxLength: 64
+          minLength: 1
+          pattern: ^[a-zA-Z0-9_.-]+$
+          title: Name
+          type: string
+          not:
+            pattern: ^[Ss][Nn][Xx]_
+          description: 'Name of the tool, unique within the interaction: letters, digits, `_`, `.` and `-`.'
+        description:
+          maxLength: 1024
+          title: Description
+          type: string
+          description: Description that informs Omnio what the tool does and when to use it.
+        parameters:
+          additionalProperties: true
+          title: Parameters
+          type: object
+          description: JSON Schema of the arguments of the tool, up to 12,000 characters when serialized.
+        type:
+          const: webhook
+          title: Type
+          type: string
+          description: The type of the tool, `webhook`.
+        url:
+          title: Url
+          type: string
+          maxLength: 2048
+          pattern: ^https://([^/?#@]*@)?(\[[^\]/?#@]*\]|[^/?#@:\[\]]+)(:443)?([/?#]|$)
+          description: Public HTTPS URL of the endpoint, on port 443. Soniox sends a POST request with the arguments as the JSON body. Masked when the interaction is retrieved with the REST API.
+        headers:
+          additionalProperties:
+            type: string
+            maxLength: 256
+            pattern: ^(?![\t\x0b\x0c\x1c-\x1f \x85\xa0])[\x01-\x09\x0b\x0c\x0e-\xff]*$
+          default: {}
+          title: Headers
+          type: object
+          maxProperties: 32
+          propertyNames:
+            maxLength: 256
+            pattern: ^(?![Xx]-[Ss][Oo][Nn][Ii][Oo][Xx]-)([Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]|[Xx]-[!#$%&'*+\-.^_`|~0-9A-Za-z]*)$
+          description: Headers sent with each request, such as `Authorization`. Only `Authorization` and `X-*` headers, up to 32. The values are masked when the interaction is retrieved with the REST API.
+        timeout_seconds:
+          default: 10
+          maximum: 30
+          minimum: 1
+          title: Timeout Seconds
+          type: integer
+          description: Time to wait for the response, in seconds.
+        send_session_headers:
+          default: false
+          title: Send Session Headers
+          type: boolean
+          description: When `true`, the `X-Soniox-Interaction-Id` and `X-Soniox-Client-Reference-Id` headers are added to each request.
+      required:
+        - name
+        - description
+        - parameters
+        - type
+        - url
+      title: WebhookTool
+      type: object
+    McpServer:
+      description: |-
+        A remote MCP server. When the interaction starts, the WebSocket server lists the tools of the MCP server with a `tools/list` request, and Omnio knows each tool as `{server_label}_{tool}`. The WebSocket server runs each call as a `tools/call` request, as for a webhook tool. If the WebSocket server cannot list the tools, or the MCP server does not list a tool of `allowed_tools`, the WebSocket server ends the interaction with the end reason `tool_setup_failed`.
+
+        The label must not make the tool names start with `snx_`, in any case. The client must not set `X-Soniox-` headers, which the server reserves.
+      properties:
+        type:
+          const: mcp
+          title: Type
+          type: string
+          description: The type of the tool, `mcp`.
+        server_label:
+          pattern: ^[a-zA-Z0-9_-]{1,32}$
+          title: Server Label
+          type: string
+          not:
+            pattern: ^[Ss][Nn][Xx](_|$)
+          description: 'Label of the MCP server, unique among the MCP servers of the interaction: up to 32 letters, digits, `_` and `-`. The names of its tools start with the label: `{server_label}_{tool}`.'
+        url:
+          title: Url
+          type: string
+          maxLength: 2048
+          pattern: ^https://([^/?#@]*@)?(\[[^\]/?#@]*\]|[^/?#@:\[\]]+)(:443)?([/?#]|$)
+          description: Public HTTPS URL of the MCP server, on port 443. The MCP server must support the Streamable HTTP transport. Masked when the interaction is retrieved with the REST API.
+        headers:
+          additionalProperties:
+            type: string
+            maxLength: 256
+            pattern: ^(?![\t\x0b\x0c\x1c-\x1f \x85\xa0])[\x01-\x09\x0b\x0c\x0e-\xff]*$
+          default: {}
+          title: Headers
+          type: object
+          maxProperties: 32
+          propertyNames:
+            maxLength: 256
+            pattern: ^(?![Xx]-[Ss][Oo][Nn][Ii][Oo][Xx]-)([Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]|[Xx]-[!#$%&'*+\-.^_`|~0-9A-Za-z]*)$
+          description: Headers sent with each request, such as `Authorization`. Only `Authorization` and `X-*` headers, up to 32. The values are masked when the interaction is retrieved with the REST API.
+        allowed_tools:
+          anyOf:
+            - items:
+                maxLength: 64
+                type: string
+              maxItems: 128
+              type: array
+            - type: 'null'
+          title: Allowed Tools
+          description: Tools of the MCP server that Omnio can use. If not set, Omnio can use all the tools that the MCP server lists.
+        timeout_seconds:
+          default: 10
+          maximum: 30
+          minimum: 1
+          title: Timeout Seconds
+          type: integer
+          description: Time to wait for each request, including the request that lists the tools, in seconds.
+        send_session_headers:
+          default: false
+          title: Send Session Headers
+          type: boolean
+          description: When `true`, the `X-Soniox-Interaction-Id` and `X-Soniox-Client-Reference-Id` headers are added to each request.
+      required:
+        - type
+        - server_label
+        - url
+      title: McpServer
+      type: object
+    GetInteractionModelsResponse:
+      properties:
+        models:
+          description: The available interaction models.
+          items:
+            $ref: '#/components/schemas/InteractionModel'
+          title: Models
+          type: array
+      required:
+        - models
+      title: GetInteractionModelsResponse
+      type: object
+    InteractionModel:
+      properties:
+        id:
+          description: The ID of the model, which the client sets as `model`.
+          title: Id
+          type: string
+        name:
+          description: The display name of the model.
+          title: Name
+          type: string
+        voices:
+          description: The Soniox voices of the model. The client sets the `id` of a voice as `voice`.
+          items:
+            $ref: '#/components/schemas/InteractionVoice'
+          title: Voices
+          type: array
+        languages:
+          description: The languages that the model supports. The client can set their codes in `language_hints` and `initial_language`.
+          items:
+            $ref: '#/components/schemas/Language'
+          title: Languages
+          type: array
+      required:
+        - id
+        - name
+        - voices
+        - languages
+      title: InteractionModel
+      type: object
+    InteractionVoice:
+      properties:
+        id:
+          description: The ID of the voice, which the client sets as `voice`.
+          title: Id
+          type: string
+        description:
+          description: A description of the voice.
+          title: Description
+          type: string
+        gender:
+          $ref: '#/components/schemas/InteractionVoiceGender'
+          description: The gender of the voice.
+        age:
+          $ref: '#/components/schemas/InteractionVoiceAge'
+          description: The perceived age of the speaker.
+        accent:
+          description: The accent of the voice, for example `american` or `british`.
+          title: Accent
+          type: string
+        use_case:
+          description: Tags that describe the uses that the voice suits, for example `narration` or `conversational`.
+          items:
+            type: string
+          title: Use Case
+          type: array
+        style:
+          description: Tags that describe the sound of the voice, for example `warm` or `energetic`.
+          items:
+            type: string
+          title: Style
+          type: array
+      required:
+        - id
+        - description
+        - gender
+        - age
+        - accent
+        - use_case
+        - style
+      title: InteractionVoice
+      type: object
+    InteractionVoiceGender:
+      enum:
+        - male
+        - female
+        - neutral
+      title: InteractionVoiceGender
+      type: string
+    InteractionVoiceAge:
+      enum:
+        - young
+        - middle_aged
+        - old
+      title: InteractionVoiceAge
+      type: string
+    ListInteractionsResponse:
+      properties:
+        interactions:
+          items:
+            $ref: '#/components/schemas/InteractionSummary'
+          title: Interactions
+          type: array
+          description: The interactions of this page, newest first.
+        next_page_cursor:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Next Page Cursor
+          description: The cursor of the next page, which the client can pass as `cursor`. The server always includes the field, and sets it to `null` on the last page, when there are no more interactions.
+      required:
+        - interactions
+        - next_page_cursor
+      title: ListInteractionsResponse
+      type: object
+    InteractionSummary:
+      properties:
+        interaction_id:
+          format: uuid
+          title: Interaction Id
+          type: string
+          description: The ID of the interaction.
+        model:
+          title: Model
+          type: string
+          description: The interaction model that the interaction runs.
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+          description: The time when the server created the interaction.
+        connected_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          title: Connected At
+          description: The time when a client connected to the interaction. `null` if no client has connected.
+        ended_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          title: Ended At
+          description: The time when the interaction ended. `null` while the interaction is in progress.
+        duration_ms:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: Duration Ms
+          description: The connected time of the interaction, in milliseconds, from `connected_at` to `ended_at`. See [Billing](https://docs.soniox.com/omnio/limits-and-quotas#billing). `null` until the interaction ends.
+        max_duration_ms:
+          title: Max Duration Ms
+          type: integer
+          description: The longest time that the interaction can stay connected, in milliseconds.
+        status:
+          $ref: '#/components/schemas/InteractionStatus'
+        end_reason:
+          anyOf:
+            - $ref: '#/components/schemas/InteractionEndReason'
+            - type: 'null'
+          description: The reason the interaction ended. `null` while the interaction is in progress.
+        end_reason_message:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: End Reason Message
+          description: A human-readable explanation of `end_reason`, or `null` if `end_reason` is sufficient. The text may change between releases.
+        client_reference_id:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Client Reference Id
+          description: The identifier that the client chose for the interaction, or `null`.
+        resumed_from:
+          anyOf:
+            - format: uuid
+              type: string
+            - type: 'null'
+          title: Resumed From
+          description: The ID of the interaction that this interaction continues, if the client created this interaction by resuming another one. Otherwise `null`.
+      required:
+        - interaction_id
+        - model
+        - created_at
+        - connected_at
+        - ended_at
+        - duration_ms
+        - max_duration_ms
+        - status
+        - end_reason
+        - end_reason_message
+        - client_reference_id
+        - resumed_from
+      title: InteractionSummary
+      type: object
+    InteractionResponse:
+      properties:
+        interaction_id:
+          format: uuid
+          title: Interaction Id
+          type: string
+          description: The ID of the interaction.
+        model:
+          title: Model
+          type: string
+          description: The interaction model that the interaction runs.
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+          description: The time when the server created the interaction.
+        connected_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          title: Connected At
+          description: The time when a client connected to the interaction. `null` if no client has connected.
+        ended_at:
+          anyOf:
+            - format: date-time
+              type: string
+            - type: 'null'
+          title: Ended At
+          description: The time when the interaction ended. `null` while the interaction is in progress.
+        duration_ms:
+          anyOf:
+            - type: integer
+            - type: 'null'
+          title: Duration Ms
+          description: The connected time of the interaction, in milliseconds, from `connected_at` to `ended_at`. See [Billing](https://docs.soniox.com/omnio/limits-and-quotas#billing). `null` until the interaction ends.
+        max_duration_ms:
+          title: Max Duration Ms
+          type: integer
+          description: The longest time that the interaction can stay connected, in milliseconds.
+        status:
+          $ref: '#/components/schemas/InteractionStatus'
+        end_reason:
+          anyOf:
+            - $ref: '#/components/schemas/InteractionEndReason'
+            - type: 'null'
+          description: The reason the interaction ended. `null` while the interaction is in progress.
+        end_reason_message:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: End Reason Message
+          description: A human-readable explanation of `end_reason`, or `null` if `end_reason` is sufficient. The text may change between releases.
+        client_reference_id:
+          anyOf:
+            - type: string
+            - type: 'null'
+          title: Client Reference Id
+          description: The identifier that the client chose for the interaction, or `null`.
+        config:
+          additionalProperties: true
+          title: Config
+          type: object
+          description: |-
+            The configuration that the interaction runs with, as the server stored it when it created the interaction. The configuration is not a copy of the request body that created the interaction.
+
+            The configuration holds the fields of the create request that configure Omnio, such as `instructions`, `voice`, `recognition_context`, `language_hints`, `opening`, `tools`, `timezone`, the typing and event fields, and the audio fields. For each field that the client left out, the configuration holds the default value. For example, for a raw input format without `input_sample_rate`, the configuration holds `16000`. The configuration also holds `version`, a number that identifies the format of the stored configuration. Clients should ignore fields they do not recognize.
+
+            The configuration does not hold `model`, `max_duration_ms` and `client_reference_id`, which the response returns as top-level fields, nor `connect_timeout_ms`, `history` and `initial_state`.
+
+            The server masks the `url` and the value of each header of every `webhook` tool and `mcp` server, by replacing each with a run of `*` characters of the same length. The server keeps the names of the headers, and does not mask `function` tools.
+        resumed_from:
+          anyOf:
+            - format: uuid
+              type: string
+            - type: 'null'
+          title: Resumed From
+          description: The ID of the interaction that this interaction continues, if the client created this interaction by resuming another one. Otherwise `null`.
+      required:
+        - interaction_id
+        - model
+        - created_at
+        - connected_at
+        - ended_at
+        - duration_ms
+        - max_duration_ms
+        - status
+        - end_reason
+        - end_reason_message
+        - client_reference_id
+        - config
+        - resumed_from
+      title: InteractionResponse
+      type: object
+    InteractionStatus:
+      description: |-
+        The status of the interaction.
+
+        - `in_progress`: The interaction has not ended, including an interaction that is waiting for a client to connect.
+        - `completed`: The interaction ended with the end reason `client_stop`, `client_disconnect`, `max_duration` or `context_limit_exceeded`.
+        - `error`: The interaction ended with any other end reason, except `never_connected`.
+        - `rejected`: No client connected to the interaction before `expires_at`, and the interaction ended with the end reason `never_connected`.
+      enum:
+        - in_progress
+        - completed
+        - error
+        - rejected
+      title: InteractionStatus
+      type: string
+    InteractionEndReason:
+      enum:
+        - max_duration
+        - client_stop
+        - client_disconnect
+        - client_stalled
+        - server_error
+        - server_shutdown
+        - tool_setup_failed
+        - invalid_request
+        - context_limit_exceeded
+        - unknown
+        - never_connected
+      title: InteractionEndReason
+      type: string
+      description: |-
+        The reason the interaction ended.
+
+        - `client_stop`: The client sent `stop`.
+        - `client_disconnect`: The client closed the connection without sending `stop`, the connection dropped, or the client stopped answering pings.
+        - `max_duration`: The interaction reached `max_duration_ms`.
+        - `context_limit_exceeded`: The conversation grew beyond the size that the model can hold.
+        - `client_stalled`: The client stopped reading messages, and the messages that wait to be sent to the client exceeded the [unread message limit](https://docs.soniox.com/omnio/limits-and-quotas#unread-message-limit).
+        - `invalid_request`: The client sent a message that the WebSocket server does not accept, such as an audio message larger than the [maximum size of an audio message](https://docs.soniox.com/omnio/limits-and-quotas#max-audio-message-size).
+        - `tool_setup_failed`: The WebSocket server could not set up the tools, for example because it could not list the tools of an MCP server.
+        - `server_error`: A failure occurred on the Soniox side.
+        - `server_shutdown`: The WebSocket server shut down during the interaction. The client can resume the interaction to continue the conversation.
+        - `never_connected`: No client connected to the interaction before `expires_at`.
+        - `unknown`: The server could not classify the end reason.
+    GetInteractionTranscriptResponse:
+      properties:
+        transcript:
+          description: The transcript items of this page, in the order that `sort` specifies.
+          items:
+            discriminator:
+              mapping:
+                agent_silence: '#/components/schemas/TranscriptAgentSilence'
+                agent_output: '#/components/schemas/TranscriptAgentOutput'
+                event: '#/components/schemas/TranscriptEvent'
+                interruption: '#/components/schemas/TranscriptInterruption'
+                tool_call: '#/components/schemas/TranscriptToolCall'
+                tool_result: '#/components/schemas/TranscriptToolResult'
+                user_input: '#/components/schemas/TranscriptUserInput'
+              propertyName: type
+            oneOf:
+              - $ref: '#/components/schemas/TranscriptUserInput'
+              - $ref: '#/components/schemas/TranscriptAgentOutput'
+              - $ref: '#/components/schemas/TranscriptAgentSilence'
+              - $ref: '#/components/schemas/TranscriptInterruption'
+              - $ref: '#/components/schemas/TranscriptEvent'
+              - $ref: '#/components/schemas/TranscriptToolCall'
+              - $ref: '#/components/schemas/TranscriptToolResult'
+          title: Transcript
+          type: array
+        next_page_cursor:
+          anyOf:
+            - type: string
+            - type: 'null'
+          description: The cursor of the next page, which the client can pass as `cursor`. The server always includes the field, and sets it to `null` on the last page, when there are no more items.
+          title: Next Page Cursor
+      required:
+        - transcript
+        - next_page_cursor
+      title: GetInteractionTranscriptResponse
+      type: object
+    TranscriptUserInput:
+      properties:
+        type:
+          const: user_input
+          default: user_input
+          title: Type
+          type: string
+        text:
+          title: Text
+          type: string
+          description: The words that the user said or typed.
+        typed:
+          default: false
+          title: Typed
+          type: boolean
+          description: |-
+            `true` if the user typed the input instead of speaking it, including an input in which the user both spoke and typed.
+      required:
+        - type
+        - text
+      title: TranscriptUserInput
+      type: object
+      description: The input of the user, spoken or typed.
+    TranscriptAgentOutput:
+      properties:
+        type:
+          const: agent_output
+          default: agent_output
+          title: Type
+          type: string
+        text:
+          title: Text
+          type: string
+          description: The words that Omnio spoke. If Omnio stopped speaking before the end of the output, the text holds only the part that the user heard.
+      required:
+        - type
+        - text
+      title: TranscriptAgentOutput
+      type: object
+      description: Omnio's output.
+    TranscriptAgentSilence:
+      description: A point where Omnio chose to stay silent.
+      properties:
+        type:
+          const: agent_silence
+          default: agent_silence
+          title: Type
+          type: string
+      required:
+        - type
+      title: TranscriptAgentSilence
+      type: object
+    TranscriptInterruption:
+      properties:
+        type:
+          const: interruption
+          default: interruption
+          title: Type
+          type: string
+      required:
+        - type
+      title: TranscriptInterruption
+      type: object
+      description: The user talked over Omnio's output at this point, after part of the output had played.
+    TranscriptEvent:
+      description: An `event` message that the client sent, which reports an action of the user other than speech (`user`), or an event that happened elsewhere (`system`).
+      properties:
+        type:
+          const: event
+          default: event
+          title: Type
+          type: string
+        content:
+          title: Content
+          type: string
+          description: The content of the event, as the client sent it.
+        source:
+          enum:
+            - user
+            - system
+          title: Source
+          type: string
+          description: |-
+            `user` if the user caused the event, or `system` if the event happened elsewhere.
+      required:
+        - type
+        - content
+        - source
+      title: TranscriptEvent
+      type: object
+    TranscriptToolCall:
+      properties:
+        type:
+          const: tool_call
+          default: tool_call
+          title: Type
+          type: string
+        call_id:
+          title: Call Id
+          type: string
+          description: The ID of the call, which pairs the call with its result.
+        name:
+          title: Name
+          type: string
+          not:
+            pattern: ^[Ss][Nn][Xx]_
+          description: The name of the tool. In a `history`, the name must not start with `snx_`, in any case.
+        arguments:
+          title: Arguments
+          type: string
+          description: The arguments of the call, as JSON text.
+      required:
+        - type
+        - call_id
+        - name
+        - arguments
+      title: TranscriptToolCall
+      type: object
+      description: A call that Omnio made to a tool.
+    TranscriptToolResult:
+      properties:
+        type:
+          const: tool_result
+          default: tool_result
+          title: Type
+          type: string
+        call_id:
+          title: Call Id
+          type: string
+          description: The ID of the call.
+        output:
+          title: Output
+          type: string
+          description: The result of the tool, or the description of the error. Empty if the call was cancelled.
+        status:
+          enum:
+            - ok
+            - error
+            - cancelled
+          title: Status
+          type: string
+          description: |-
+            `ok` if the call succeeded, `error` if the call failed, or `cancelled` if the call ended without a result, for example because the user interrupted Omnio.
+      required:
+        - type
+        - call_id
+        - output
+        - status
+      title: TranscriptToolResult
+      type: object
+      description: The outcome of a tool call.
   securitySchemes:
     PublicApiAuth:
       type: http

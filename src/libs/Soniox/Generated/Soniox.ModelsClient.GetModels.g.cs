@@ -40,7 +40,7 @@ namespace Soniox
             ref string content);
 
         /// <summary>
-        /// Get models<br/>
+        /// Get STT models<br/>
         /// Retrieves list of available models and their attributes.
         /// </summary>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
@@ -58,7 +58,7 @@ namespace Soniox
             return __response.Body;
         }
         /// <summary>
-        /// Get models<br/>
+        /// Get STT models<br/>
         /// Retrieves list of available models and their attributes.
         /// </summary>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>

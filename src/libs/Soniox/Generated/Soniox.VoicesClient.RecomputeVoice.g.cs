@@ -633,7 +633,7 @@ namespace Soniox
         /// </summary>
         /// <param name="voiceId"></param>
         /// <param name="model">
-        /// The model to prepare this voice for. If omitted, the voice is prepared for every available model it is not ready for yet.
+        /// The model to prepare this voice for, a TTS model or an interaction model. If omitted, the voice is prepared for every available model it is not ready for yet.
         /// </param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>

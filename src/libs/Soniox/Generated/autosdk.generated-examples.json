@@ -4,7 +4,7 @@
       "Order": 1,
       "Title": "Create temporary API key",
       "Slug": "create-temporary-api-key",
-      "Description": "Creates a short-lived API key for specific temporary use cases. The key will automatically expire after the specified duration.\n\nUse \u0060single_use\u0060 and \u0060max_session_duration_seconds\u0060 to limit how the key can be used by a client. See the [Temporary API keys guide](https://docs.soniox.com/authentication/temporary-api-keys) for details.",
+      "Description": "Creates a short-lived API key for specific temporary use cases. The key will automatically expire after the specified duration.\n\nUse \u0060single_use\u0060 and \u0060max_session_duration_seconds\u0060 to limit how the key can be used by a client. See the [Temporary API keys guide](https://docs.soniox.com/guides/authentication/temporary-api-keys) for details.",
       "Language": "csharp",
       "Code": "using var client = new SonioxClient(apiKey);\n\nvar request = global::System.Text.Json.JsonSerializer.Deserialize\u003Cglobal::Soniox.CreateTemporaryApiKeyPayload\u003E(\n    @\u0022{\n  \u0022\u0022client_reference_id\u0022\u0022: \u0022\u0022reference_id\u0022\u0022,\n  \u0022\u0022expires_in_seconds\u0022\u0022: 1800,\n  \u0022\u0022max_session_duration_seconds\u0022\u0022: 120,\n  \u0022\u0022single_use\u0022\u0022: true,\n  \u0022\u0022usage_type\u0022\u0022: \u0022\u0022transcribe_websocket\u0022\u0022\n}\u0022)!;\n\nvar response = await client.Auth.CreateTemporaryApiKeyAsync(\n    request: request\n);\n\n// Example response:\n// {\n//   \u0022api_key\u0022: \u0022snx_temp_AcsDGHvigal7tHRzzzqJI7EdJ5CFwk9C0PtXN_s_cUKJ.Oo1TyosFa7b3rgAcXA2bayqBFO7667gXROEu0mH0U4vgvlNzCqVGgTzitabbXlK7FKH-sSy0F1NKI1OOJzQaAw.YPj4oA\u0022,\n//   \u0022expires_at\u0022: \u00222025-02-22T22:47:37.150Z\u0022\n// }",
       "Format": "sdk",
@@ -17,7 +17,7 @@
       "Slug": "get-concurrency-limits",
       "Description": "Current concurrent counts plus configured concurrency limits for the project and its organization. Region-scoped.",
       "Language": "csharp",
-      "Code": "using var client = new SonioxClient(apiKey);\nvar response = await client.ConcurrencyLimits.GetConcurrencyLimitsAsync();\n\n// Example response:\n// {\n//   \u0022project\u0022: {\n//     \u0022current\u0022: {\n//       \u0022transcribe_concurrent\u0022: 2,\n//       \u0022tts_concurrent\u0022: 0\n//     },\n//     \u0022limits\u0022: {\n//       \u0022transcribe_concurrent\u0022: 4,\n//       \u0022tts_concurrent\u0022: 1\n//     }\n//   },\n//   \u0022organization\u0022: {\n//     \u0022current\u0022: {\n//       \u0022transcribe_concurrent\u0022: 5,\n//       \u0022tts_concurrent\u0022: 1\n//     },\n//     \u0022limits\u0022: {\n//       \u0022transcribe_concurrent\u0022: 10,\n//       \u0022tts_concurrent\u0022: 2\n//     }\n//   }\n// }",
+      "Code": "using var client = new SonioxClient(apiKey);\nvar response = await client.ConcurrencyLimits.GetConcurrencyLimitsAsync();\n\n// Example response:\n// {\n//   \u0022project\u0022: {\n//     \u0022current\u0022: {\n//       \u0022transcribe_concurrent\u0022: 2,\n//       \u0022tts_concurrent\u0022: 0,\n//       \u0022interaction_concurrent\u0022: 1\n//     },\n//     \u0022limits\u0022: {\n//       \u0022transcribe_concurrent\u0022: 4,\n//       \u0022tts_concurrent\u0022: 1,\n//       \u0022interaction_concurrent\u0022: 2\n//     }\n//   },\n//   \u0022organization\u0022: {\n//     \u0022current\u0022: {\n//       \u0022transcribe_concurrent\u0022: 5,\n//       \u0022tts_concurrent\u0022: 1,\n//       \u0022interaction_concurrent\u0022: 3\n//     },\n//     \u0022limits\u0022: {\n//       \u0022transcribe_concurrent\u0022: 10,\n//       \u0022tts_concurrent\u0022: 2,\n//       \u0022interaction_concurrent\u0022: 10\n//     }\n//   }\n// }",
       "Format": "sdk",
       "OperationId": "get_concurrency_limits",
       "Setup": "This example assumes \u0060using Soniox;\u0060 is in scope and \u0060apiKey\u0060 contains the required credential."
@@ -90,7 +90,84 @@
     },
     {
       "Order": 9,
-      "Title": "Get models",
+      "Title": "Create interaction",
+      "Slug": "create-interaction",
+      "Description": "Clients can use this endpoint to create an interaction for a client to connect to. The server returns the WebSocket URL of the interaction and a single-use temporary API key. A backend service can pass both to a client that must not hold the Soniox Project API key, such as a browser. The client must connect before \u0060expires_at\u0060. Otherwise the server ends the interaction with the end reason \u0060never_connected\u0060.\n\nA backend service can also create an interaction and connect to it in one step: the backend service opens the WebSocket with its Soniox Project API key, and sends a \u0060create\u0060 message. See [WebSocket API](https://docs.soniox.com/api-reference/interactions/websocket-api).",
+      "Language": "csharp",
+      "Code": "using var client = new SonioxClient(apiKey);\n\nvar request = global::System.Text.Json.JsonSerializer.Deserialize\u003Cglobal::Soniox.CreateInteractionPayload\u003E(\n    @\u0022{\n  \u0022\u0022model\u0022\u0022: \u0022\u0022omnio-v1\u0022\u0022,\n  \u0022\u0022voice\u0022\u0022: \u0022\u0022Emma\u0022\u0022,\n  \u0022\u0022instructions\u0022\u0022: \u0022\u0022You are the booking assistant inside the Elm Street Dental app. Confirm the date, time and location before booking.\u0022\u0022,\n  \u0022\u0022opening\u0022\u0022: {\n    \u0022\u0022mode\u0022\u0022: \u0022\u0022agent\u0022\u0022\n  },\n  \u0022\u0022typing_enabled\u0022\u0022: true,\n  \u0022\u0022user_events_enabled\u0022\u0022: true,\n  \u0022\u0022timezone\u0022\u0022: \u0022\u0022America/Chicago\u0022\u0022,\n  \u0022\u0022tools\u0022\u0022: [\n    {\n      \u0022\u0022type\u0022\u0022: \u0022\u0022webhook\u0022\u0022,\n      \u0022\u0022name\u0022\u0022: \u0022\u0022find_slots\u0022\u0022,\n      \u0022\u0022description\u0022\u0022: \u0022\u0022Find free appointment slots after a given time.\u0022\u0022,\n      \u0022\u0022parameters\u0022\u0022: {\n        \u0022\u0022type\u0022\u0022: \u0022\u0022object\u0022\u0022,\n        \u0022\u0022properties\u0022\u0022: {\n          \u0022\u0022after\u0022\u0022: {\n            \u0022\u0022type\u0022\u0022: \u0022\u0022string\u0022\u0022\n          }\n        }\n      },\n      \u0022\u0022url\u0022\u0022: \u0022\u0022https://booking.example.com/find\u0022\u0022,\n      \u0022\u0022headers\u0022\u0022: {\n        \u0022\u0022Authorization\u0022\u0022: \u0022\u0022Bearer sk_live_...\u0022\u0022\n      }\n    }\n  ],\n  \u0022\u0022client_reference_id\u0022\u0022: \u0022\u0022user_8812\u0022\u0022\n}\u0022)!;\n\nvar response = await client.Interactions.CreateInteractionAsync(\n    request: request\n);\n\n// Example response:\n// {\n//   \u0022interaction_id\u0022: \u00223f9d1c2e-7b0a-4f7e-9a51-2c64d0b8e1aa\u0022,\n//   \u0022model\u0022: \u0022omnio-v1\u0022,\n//   \u0022ws_url\u0022: \u0022wss://interactions-rt.soniox.com/v1/interactions-websocket?interaction_id=3f9d1c2e-7b0a-4f7e-9a51-2c64d0b8e1aa\u0022,\n//   \u0022temp_api_key\u0022: \u0022snx_temp_AcsDGHvigal7tHRzzzqJI7EdJ5CFwk9C0PtXN_s_cUKJ.Oo1TyosFa7b3rgAcXA2bayqBFO7667gXROEu0mH0U4vgvlNzCqVGgTzitabbXlK7FKH-sSy0F1NKI1OOJzQaAw.YPj4oA\u0022,\n//   \u0022max_duration_ms\u0022: 3600000,\n//   \u0022expires_at\u0022: \u00222026-11-18T15:04:12Z\u0022,\n//   \u0022resumed_from\u0022: \u0022\u0022\n// }",
+      "Format": "sdk",
+      "OperationId": "create_interaction",
+      "Setup": "This example assumes \u0060using Soniox;\u0060 is in scope and \u0060apiKey\u0060 contains the required credential."
+    },
+    {
+      "Order": 10,
+      "Title": "Delete interaction",
+      "Slug": "delete-interaction",
+      "Description": "Clients can use this endpoint to permanently delete an interaction and its transcript. The client can delete an interaction that has ended, or an interaction that no client has connected to yet. After the server deletes an interaction that no client has connected to, the temporary API key of the interaction no longer admits a connection.\n\nThe history of an interaction that resumed this interaction includes the conversation of this interaction. The server therefore deletes an interaction that other interactions resumed only if the client sets \u0060detach_continuations=true\u0060. The interactions that resumed the deleted interaction keep their own transcripts, but a later resume of them no longer includes the conversation of the deleted interaction.",
+      "Language": "http",
+      "Code": "### Delete interaction\n# @name delete_interaction\nDELETE {{host}}/v1/interactions/{{interaction_id}}?detach_continuations=false\nAuthorization: Bearer {{token}}\nAccept: application/json\n\n## Responses\n# 204\n# Description: The server deleted the interaction.\n# 401\n# Description: Authentication error.\n# Content-Type: application/json\n# 403\n# Description: Permission denied.\n\nError types:\n- \u0060interactions_not_available_in_region\u0060: The region of this endpoint does not offer interactions. Use the endpoint of a region that does.\n- \u0060permission_denied\u0060: The API key does not have permission for interactions.\n# Content-Type: application/json\n# 404\n# Description: Interaction not found.\n\nError types:\n- \u0060interaction_not_found\u0060: The project has no interaction with this ID.\n# Content-Type: application/json\n# 409\n# Description: Interaction cannot be deleted.\n\nError types:\n- \u0060interaction_in_progress\u0060: A client is connected to the interaction. Retry after the interaction ends.\n- \u0060interaction_has_continuations\u0060: Other interactions resumed this interaction. Delete those first, or set \u0060detach_continuations=true\u0060.\n# Content-Type: application/json\n# 429\n# Description: Rate limit exceeded.\n\nError types:\n- \u0060limit_exceeded\u0060: The project or organization reached its limit of requests per minute for interactions. \u0060message\u0060 indicates the limit. Retry later.\n# Content-Type: application/json\n# 500\n# Description: Internal server error.\n# Content-Type: application/json",
+      "Format": "http",
+      "OperationId": "delete_interaction",
+      "Setup": null
+    },
+    {
+      "Order": 11,
+      "Title": "Get interaction",
+      "Slug": "get-interaction",
+      "Description": "Clients can use this endpoint to retrieve an interaction: its status, its timing, its end reason, and the configuration that it runs with. The server masks the URLs and the header values of \u0060webhook\u0060 tools and \u0060mcp\u0060 servers in the configuration.",
+      "Language": "http",
+      "Code": "### Get interaction\n# @name get_interaction\nGET {{host}}/v1/interactions/{{interaction_id}}\nAuthorization: Bearer {{token}}\nAccept: application/json\n\n## Responses\n# 200\n# Description: The interaction.\n# Content-Type: application/json\n# 401\n# Description: Authentication error.\n# Content-Type: application/json\n# 403\n# Description: Permission denied.\n\nError types:\n- \u0060interactions_not_available_in_region\u0060: The region of this endpoint does not offer interactions. Use the endpoint of a region that does.\n- \u0060permission_denied\u0060: The API key does not have permission for interactions.\n# Content-Type: application/json\n# 404\n# Description: Interaction not found.\n\nError types:\n- \u0060interaction_not_found\u0060: The project has no interaction with this ID.\n# Content-Type: application/json\n# 429\n# Description: Rate limit exceeded.\n\nError types:\n- \u0060limit_exceeded\u0060: The project or organization reached its limit of requests per minute for interactions. \u0060message\u0060 indicates the limit. Retry later.\n# Content-Type: application/json\n# 500\n# Description: Internal server error.\n# Content-Type: application/json",
+      "Format": "http",
+      "OperationId": "get_interaction",
+      "Setup": null
+    },
+    {
+      "Order": 12,
+      "Title": "Get interaction models",
+      "Slug": "get-interaction-models",
+      "Description": "Clients can use this endpoint to retrieve the available interaction models, with the Soniox voices and the languages of each model.",
+      "Language": "csharp",
+      "Code": "using var client = new SonioxClient(apiKey);\nvar response = await client.Interactions.GetInteractionModelsAsync();\n\n// Example response:\n// {\n//   \u0022models\u0022: [\n//     {\n//       \u0022id\u0022: \u0022omnio-v1\u0022,\n//       \u0022name\u0022: \u0022Omnio v1\u0022,\n//       \u0022voices\u0022: [\n//         {\n//           \u0022id\u0022: \u0022Emma\u0022,\n//           \u0022description\u0022: \u0022Offhand British delivery with a light lift at the ends of lines.\u0022,\n//           \u0022gender\u0022: \u0022female\u0022,\n//           \u0022age\u0022: \u0022young\u0022,\n//           \u0022accent\u0022: \u0022british\u0022,\n//           \u0022use_case\u0022: [\n//             \u0022conversational\u0022,\n//             \u0022social_media\u0022\n//           ],\n//           \u0022style\u0022: [\n//             \u0022bright\u0022,\n//             \u0022friendly\u0022,\n//             \u0022energetic\u0022\n//           ]\n//         }\n//       ],\n//       \u0022languages\u0022: [\n//         {\n//           \u0022code\u0022: \u0022en\u0022,\n//           \u0022name\u0022: \u0022English\u0022\n//         },\n//         {\n//           \u0022code\u0022: \u0022de\u0022,\n//           \u0022name\u0022: \u0022German\u0022\n//         },\n//         {\n//           \u0022code\u0022: \u0022es\u0022,\n//           \u0022name\u0022: \u0022Spanish\u0022\n//         }\n//       ]\n//     }\n//   ]\n// }",
+      "Format": "sdk",
+      "OperationId": "get_interaction_models",
+      "Setup": "This example assumes \u0060using Soniox;\u0060 is in scope and \u0060apiKey\u0060 contains the required credential."
+    },
+    {
+      "Order": 13,
+      "Title": "Get interaction transcript",
+      "Slug": "get-interaction-transcript",
+      "Description": "Clients can use this endpoint to retrieve the conversation of the interaction as transcript items, oldest first. The client can set \u0060sort=sequence_desc\u0060 to start from the most recent item. The server returns the transcript in pages: the client can pass \u0060next_page_cursor\u0060 back as \u0060cursor\u0060 until \u0060next_page_cursor\u0060 is \u0060null\u0060. The transcript leaves out Omnio\u0027s outputs of which the user heard nothing.\n\nThe server returns the transcript only after the interaction has ended. During the interaction, the client receives the conversation as it happens, over the connection of the interaction.\n\nThe transcript of a resumed interaction holds only the items that the interaction added. To show a whole conversation across resumed interactions, the client can follow \u0060resumed_from\u0060 back, and read the transcript of each interaction.",
+      "Language": "http",
+      "Code": "### Get interaction transcript\n# @name get_interaction_transcript\nGET {{host}}/v1/interactions/{{interaction_id}}/transcript?limit=100\u0026sort=sequence_asc\u0026cursor={{cursor}}\nAuthorization: Bearer {{token}}\nAccept: application/json\n\n## Responses\n# 200\n# Description: A page of the transcript.\n# Content-Type: application/json\n# 400\n# Description: Invalid request.\n\nError types:\n- \u0060invalid_cursor\u0060: The \u0060cursor\u0060 parameter is invalid. Omit \u0060cursor\u0060 to start pagination from the beginning.\n# Content-Type: application/json\n# 401\n# Description: Authentication error.\n# Content-Type: application/json\n# 403\n# Description: Permission denied.\n\nError types:\n- \u0060interactions_not_available_in_region\u0060: The region of this endpoint does not offer interactions. Use the endpoint of a region that does.\n- \u0060permission_denied\u0060: The API key does not have permission for interactions.\n# Content-Type: application/json\n# 404\n# Description: Interaction not found.\n\nError types:\n- \u0060interaction_not_found\u0060: The project has no interaction with this ID.\n# Content-Type: application/json\n# 409\n# Description: Interaction in progress.\n\nError types:\n- \u0060interaction_in_progress\u0060: The interaction has not ended, or is still waiting for a client to connect. Retry after the interaction ends.\n# Content-Type: application/json\n# 429\n# Description: Rate limit exceeded.\n\nError types:\n- \u0060limit_exceeded\u0060: The project or organization reached its limit of requests per minute for interactions. \u0060message\u0060 indicates the limit. Retry later.\n# Content-Type: application/json\n# 500\n# Description: Internal server error.\n# Content-Type: application/json",
+      "Format": "http",
+      "OperationId": "get_interaction_transcript",
+      "Setup": null
+    },
+    {
+      "Order": 14,
+      "Title": "List interactions",
+      "Slug": "list-interactions",
+      "Description": "Clients can use this endpoint to list the interactions of the project, newest first. The server returns the interactions in pages. The items of the list do not include the configuration of each interaction. The client can get a single interaction to read its configuration.",
+      "Language": "csharp",
+      "Code": "using var client = new SonioxClient(apiKey);\nvar response = await client.Interactions.ListInteractionsAsync();\n\n// Example response:\n// {\n//   \u0022interactions\u0022: [\n//     {\n//       \u0022interaction_id\u0022: \u00223f9d1c2e-7b0a-4f7e-9a51-2c64d0b8e1aa\u0022,\n//       \u0022model\u0022: \u0022omnio-v1\u0022,\n//       \u0022created_at\u0022: \u00222026-11-18T15:03:12Z\u0022,\n//       \u0022connected_at\u0022: \u00222026-11-18T15:03:13Z\u0022,\n//       \u0022ended_at\u0022: \u00222026-11-18T15:07:41Z\u0022,\n//       \u0022duration_ms\u0022: 268000,\n//       \u0022max_duration_ms\u0022: 3600000,\n//       \u0022status\u0022: \u0022completed\u0022,\n//       \u0022end_reason\u0022: \u0022client_stop\u0022,\n//       \u0022end_reason_message\u0022: \u0022\u0022,\n//       \u0022client_reference_id\u0022: \u0022user_8812\u0022,\n//       \u0022resumed_from\u0022: \u0022\u0022\n//     }\n//   ],\n//   \u0022next_page_cursor\u0022: \u0022cursor_or_null\u0022\n// }",
+      "Format": "sdk",
+      "OperationId": "list_interactions",
+      "Setup": "This example assumes \u0060using Soniox;\u0060 is in scope and \u0060apiKey\u0060 contains the required credential."
+    },
+    {
+      "Order": 15,
+      "Title": "Resume interaction",
+      "Slug": "resume-interaction",
+      "Description": "Clients can use this endpoint to create a new interaction that continues an ended interaction. Omnio picks up the conversation so far, including the earlier interactions in the chain of resumed interactions. The conversation of an interaction that the client deleted with \u0060detach_continuations\u0060 is no longer part of the chain.\n\nThe new interaction keeps the model, instructions, voice, tools, languages and audio formats of the interaction it resumes. The request body can set only the parameters of the new connection. If the client leaves out a field, the new interaction keeps the value of the interaction it resumes.\n\nThe client can resume only an interaction that has ended, and that a client connected to. The server returns the new interaction with a temporary API key, as for [Create interaction](https://docs.soniox.com/api-reference/interactions/create_interaction).",
+      "Language": "http",
+      "Code": "### Resume interaction\n# @name resume_interaction\nPOST {{host}}/v1/interactions/{{interaction_id}}/resume\nAuthorization: Bearer {{token}}\nContent-Type: application/json\nAccept: application/json\n\n{\n  \u0022opening\u0022: {\n    \u0022mode\u0022: \u0022agent\u0022\n  },\n  \u0022timezone\u0022: \u0022Europe/Ljubljana\u0022\n}\n\n## Responses\n# 201\n# Description: The server created the new interaction.\n# Content-Type: application/json\n# 400\n# Description: Invalid request.\n\nError types:\n- \u0060invalid_request\u0060: The request body is invalid. \u0060validation_errors\u0060 lists each problem.\n- \u0060model_not_available\u0060: The model of the interaction is no longer available. Create a new interaction instead.\n- \u0060voice_not_found\u0060, \u0060voice_not_ready\u0060, \u0060voice_not_prepared\u0060, \u0060voice_failed\u0060: The cloned voice of the interaction can no longer be used, for example because it was deleted.\n- \u0060webrtc_not_available\u0060: The region of this endpoint does not offer the WebRTC transport. Create a new interaction with the \u0060websocket\u0060 transport instead.\n# Content-Type: application/json\n# 401\n# Description: Authentication error.\n# Content-Type: application/json\n# 402\n# Description: Payment required.\n\nError types:\n- \u0060organization_balance_exhausted\u0060: The organization\u0027s prepaid balance is exhausted. [Top up the balance](https://console.soniox.com/org/billing/overview) or enable autopay.\n- \u0060organization_monthly_budget_exhausted\u0060: The organization reached its monthly budget. [Raise the budget](https://console.soniox.com/org/limits), or retry next month.\n- \u0060project_monthly_budget_exhausted\u0060: The project reached its monthly budget. [Raise the budget](https://console.soniox.com/org/projects/limits), or retry next month.\n# Content-Type: application/json\n# 403\n# Description: Permission denied.\n\nError types:\n- \u0060interactions_not_available_in_region\u0060: The region of this endpoint does not offer interactions. Use the endpoint of a region that does.\n- \u0060permission_denied\u0060: The API key does not have permission for interactions.\n# Content-Type: application/json\n# 404\n# Description: Interaction not found.\n\nError types:\n- \u0060interaction_not_found\u0060: The project has no interaction with this ID, or no client ever connected to the interaction.\n# Content-Type: application/json\n# 409\n# Description: Interaction cannot be resumed.\n\nError types:\n- \u0060interaction_in_progress\u0060: The interaction has not ended, or is still waiting for a client to connect. Retry after the interaction ends.\n- \u0060interaction_not_resumable\u0060: The interaction was created with an earlier version of the API. Create a new interaction instead.\n# Content-Type: application/json\n# 429\n# Description: Rate / capacity limit exceeded.\n\nError types:\n- \u0060limit_exceeded\u0060: The project or organization reached its limit of requests per minute, or of stored interactions. \u0060message\u0060 indicates the limit. Retry later, or delete interactions that are no longer needed.\n# Content-Type: application/json\n# 500\n# Description: Internal server error.\n# Content-Type: application/json",
+      "Format": "http",
+      "OperationId": "resume_interaction",
+      "Setup": null
+    },
+    {
+      "Order": 16,
+      "Title": "Get STT models",
       "Slug": "get-models",
       "Description": "Retrieves list of available models and their attributes.",
       "Language": "csharp",
@@ -100,7 +177,7 @@
       "Setup": "This example assumes \u0060using Soniox;\u0060 is in scope and \u0060apiKey\u0060 contains the required credential."
     },
     {
-      "Order": 10,
+      "Order": 17,
       "Title": "Create transcription",
       "Slug": "create-transcription",
       "Description": "Creates a new transcription.",
@@ -111,7 +188,7 @@
       "Setup": null
     },
     {
-      "Order": 11,
+      "Order": 18,
       "Title": "Delete transcription",
       "Slug": "delete-transcription",
       "Description": "Permanently deletes a transcription. Files uploaded through the Files API are not deleted; use the delete file endpoint to remove them. Cannot delete transcriptions that are currently processing.",
@@ -122,7 +199,7 @@
       "Setup": null
     },
     {
-      "Order": 12,
+      "Order": 19,
       "Title": "Get transcription",
       "Slug": "get-transcription",
       "Description": "Retrieves detailed information about a specific transcription.",
@@ -133,7 +210,7 @@
       "Setup": null
     },
     {
-      "Order": 13,
+      "Order": 20,
       "Title": "Get transcription transcript",
       "Slug": "get-transcription-transcript",
       "Description": "Retrieves the full transcript text and detailed tokens for a completed transcription. Only available for successfully completed transcriptions.",
@@ -144,7 +221,7 @@
       "Setup": null
     },
     {
-      "Order": 14,
+      "Order": 21,
       "Title": "Get transcriptions",
       "Slug": "get-transcriptions",
       "Description": "Retrieves list of transcriptions.",
@@ -155,7 +232,7 @@
       "Setup": "This example assumes \u0060using Soniox;\u0060 is in scope and \u0060apiKey\u0060 contains the required credential."
     },
     {
-      "Order": 15,
+      "Order": 22,
       "Title": "Get transcriptions count",
       "Slug": "get-transcriptions-count",
       "Description": "Returns the total number of transcriptions, split by request scope.",
@@ -166,7 +243,7 @@
       "Setup": "This example assumes \u0060using Soniox;\u0060 is in scope and \u0060apiKey\u0060 contains the required credential."
     },
     {
-      "Order": 16,
+      "Order": 23,
       "Title": "Generate speech",
       "Slug": "generate-tts",
       "Description": "Generates audio from text using the TTS REST endpoint.",
@@ -177,7 +254,7 @@
       "Setup": "This example assumes \u0060using Soniox;\u0060 is in scope and \u0060apiKey\u0060 contains the required credential."
     },
     {
-      "Order": 17,
+      "Order": 24,
       "Title": "Get shared voices",
       "Slug": "get-shared-voices",
       "Description": "Retrieves the shared voices built into a TTS model, optionally filtered by gender, age, accent, use case and style. All given filters must match. For the voices you have cloned yourself, see \u0060GET /v1/voices\u0060 instead.",
@@ -188,7 +265,7 @@
       "Setup": null
     },
     {
-      "Order": 18,
+      "Order": 25,
       "Title": "Get TTS models",
       "Slug": "get-tts-models",
       "Description": "Retrieves list of available TTS models and their attributes.",
@@ -199,7 +276,7 @@
       "Setup": "This example assumes \u0060using Soniox;\u0060 is in scope and \u0060apiKey\u0060 contains the required credential."
     },
     {
-      "Order": 19,
+      "Order": 26,
       "Title": "Get usage logs",
       "Slug": "get-usage-logs",
       "Description": "Returns per-request usage log entries for the project. The project is implied by the API key used for authentication. Filters by request end time. The window between start_time and end_time must not exceed 31 days. start_time must not be earlier than 91 days ago.",
@@ -210,7 +287,7 @@
       "Setup": null
     },
     {
-      "Order": 20,
+      "Order": 27,
       "Title": "Get usage summary",
       "Slug": "get-usage-summary",
       "Description": "Returns daily cost and activity for the project, broken down per model and summed across all models. The project is implied by the API key used for authentication.\n\nUsage is aggregated by whole UTC day. The window is half-open, \u0060[start_time, end_time)\u0060, and a day is included when the window covers any part of it, so an \u0060end_time\u0060 exactly at midnight excludes that day. The window must not cover more than 366 UTC days.",
