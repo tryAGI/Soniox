@@ -6970,7 +6970,7 @@ components:
       description: The configuration of the interaction. The WebSocket `create` message takes the same fields, except `connect_timeout_ms`. If a field is invalid, the server responds with `400` and the error type `invalid_request`, lists each problem in `validation_errors`, and does not create an interaction.
       properties:
         instructions:
-          maxLength: 32000
+          maxLength: 48000
           minLength: 1
           type: string
           title: Instructions
@@ -7035,7 +7035,7 @@ components:
           maxItems: 64
           title: Tools
           type: array
-          description: 'Tools that Omnio can call: `function` tools, which the connected client runs, and `webhook` tools and `mcp` servers, which Soniox calls over HTTPS. Up to 64 tools, including at most 8 MCP servers. The tool definitions share the 32,000-character limit with `instructions`. If the tools cannot be set up when the interaction starts, the interaction ends with `tool_setup_failed`. See [Tools](https://docs.soniox.com/omnio/tools) and [Limits & quotas](https://docs.soniox.com/omnio/limits-and-quotas#max-tools).'
+          description: 'Tools that Omnio can call: `function` tools, which the connected client runs, and `webhook` tools and `mcp` servers, which Soniox calls over HTTPS. Up to 64 tools, including at most 8 MCP servers. The tool definitions share the 48,000-character limit with `instructions`. If the tools cannot be set up when the interaction starts, the interaction ends with `tool_setup_failed`. See [Tools](https://docs.soniox.com/omnio/tools) and [Limits & quotas](https://docs.soniox.com/omnio/limits-and-quotas#max-tools).'
         timezone:
           anyOf:
             - maxLength: 64

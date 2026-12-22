@@ -62,7 +62,7 @@ namespace Soniox
         /// The party that speaks first when the interaction starts. See [Opening](https://docs.soniox.com/omnio/opening).
         /// </param>
         /// <param name="tools">
-        /// Tools that Omnio can call: `function` tools, which the connected client runs, and `webhook` tools and `mcp` servers, which Soniox calls over HTTPS. Up to 64 tools, including at most 8 MCP servers. The tool definitions share the 32,000-character limit with `instructions`. If the tools cannot be set up when the interaction starts, the interaction ends with `tool_setup_failed`. See [Tools](https://docs.soniox.com/omnio/tools) and [Limits &amp; quotas](https://docs.soniox.com/omnio/limits-and-quotas#max-tools).
+        /// Tools that Omnio can call: `function` tools, which the connected client runs, and `webhook` tools and `mcp` servers, which Soniox calls over HTTPS. Up to 64 tools, including at most 8 MCP servers. The tool definitions share the 48,000-character limit with `instructions`. If the tools cannot be set up when the interaction starts, the interaction ends with `tool_setup_failed`. See [Tools](https://docs.soniox.com/omnio/tools) and [Limits &amp; quotas](https://docs.soniox.com/omnio/limits-and-quotas#max-tools).
         /// </param>
         /// <param name="timezone">
         /// IANA time zone of the user, for example `Europe/Ljubljana`, for the current date and local time. If not set, UTC is used.
