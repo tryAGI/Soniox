@@ -7143,6 +7143,11 @@ components:
             - type: 'null'
           title: Voice Isolation Enabled
           description: When `true`, Omnio removes background noise and the voices of other people from the audio of the user. If not set, the default of the model is used. Disable voice isolation when several people share one microphone and Omnio should hear every speaker, or when the application already cleans the audio.
+        agent_backchannels_enabled:
+          default: true
+          title: Agent Backchannels Enabled
+          type: boolean
+          description: When `true`, Omnio makes short sounds, such as "mhm", while the user speaks, to show that Omnio is listening. The parameter has no effect on a model that does not support these sounds. See [Backchannels](https://docs.soniox.com/omnio/playback-and-interruptions#backchannels).
         transport:
           default: websocket
           enum:

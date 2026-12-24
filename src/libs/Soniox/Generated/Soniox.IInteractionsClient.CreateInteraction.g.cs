@@ -103,6 +103,10 @@ namespace Soniox
         /// <param name="voiceIsolationEnabled">
         /// When `true`, Omnio removes background noise and the voices of other people from the audio of the user. If not set, the default of the model is used. Disable voice isolation when several people share one microphone and Omnio should hear every speaker, or when the application already cleans the audio.
         /// </param>
+        /// <param name="agentBackchannelsEnabled">
+        /// When `true`, Omnio makes short sounds, such as "mhm", while the user speaks, to show that Omnio is listening. The parameter has no effect on a model that does not support these sounds. See [Backchannels](https://docs.soniox.com/omnio/playback-and-interruptions#backchannels).<br/>
+        /// Default Value: true
+        /// </param>
         /// <param name="transport">
         /// Transport that carries the audio of the interaction. With `websocket`, the client sends and receives the audio over `ws_url`. With `webrtc`, the client connects a WebRTC peer connection with `webrtc_url` and `ice_servers`, and the audio formats are fixed: `pcm_s16le` at 16000 Hz, mono, for the input, and at 48000 Hz for the output. See [WebRTC](https://docs.soniox.com/omnio/webrtc).<br/>
         /// Default Value: websocket
@@ -152,6 +156,7 @@ namespace Soniox
             int? outputSampleRate = default,
             bool? returnTimestamps = default,
             bool? voiceIsolationEnabled = default,
+            bool? agentBackchannelsEnabled = default,
             global::Soniox.CreateInteractionPayloadTransport? transport = default,
             int? maxDurationMs = default,
             string? clientReferenceId = default,
