@@ -56,6 +56,24 @@ namespace Soniox
         /// </summary>
         /// <param name="xRequestId"></param>
         /// <param name="request"></param>
+        /// <param name="destination">The buffer writer the response body is written to without materializing a byte array.</param>
+        /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
+        /// <param name="cancellationToken">The token to cancel the operation with</param>
+        /// <returns>The number of bytes written to <paramref name="destination"/>.</returns>
+        /// <exception cref="global::Soniox.ApiException"></exception>
+        global::System.Threading.Tasks.Task<long> GenerateTtsWriteToAsync(
+
+            global::Soniox.CreateTTSPayload request,
+            global::System.Buffers.IBufferWriter<byte> destination,
+            string? xRequestId = default,
+            global::Soniox.AutoSDKRequestOptions? requestOptions = default,
+            global::System.Threading.CancellationToken cancellationToken = default);
+        /// <summary>
+        /// Generate speech<br/>
+        /// Generates audio from text using the TTS REST endpoint.
+        /// </summary>
+        /// <param name="xRequestId"></param>
+        /// <param name="request"></param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>
         /// <exception cref="global::Soniox.ApiException"></exception>
