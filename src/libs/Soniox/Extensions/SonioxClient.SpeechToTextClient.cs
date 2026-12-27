@@ -10,18 +10,20 @@ using Microsoft.Extensions.AI;
 namespace Soniox;
 
 /// <summary>
-/// Implements <see cref="ISpeechToTextClient"/> on <see cref="SonioxClient"/>.
+/// Speech-to-text on <see cref="SonioxClient"/>: a native typed surface
+/// (<see cref="TranscribeAsync"/>, <see cref="TranscribeStreamingAsync"/>) with
+/// no MEAI types, plus the MEAI <see cref="ISpeechToTextClient"/> adapter
+/// delegating to it.
 /// <para>
-/// Non-streaming <c>GetTextAsync</c> uploads the audio to <c>/v1/files</c>,
-/// creates an async transcription job via <c>/v1/transcriptions</c>, polls
-/// until <c>completed</c>, and returns the fetched transcript.
+/// Non-streaming uploads the audio to <c>/v1/files</c>, creates an async
+/// transcription job via <c>/v1/transcriptions</c>, polls until
+/// <c>completed</c>, and returns the fetched transcript.
 /// </para>
 /// <para>
-/// Streaming <c>GetStreamingTextAsync</c> opens a WebSocket connection to
+/// Streaming opens a WebSocket connection to
 /// <c>wss://stt-rt.soniox.com/transcribe-websocket</c>, sends the initial
 /// configuration message, streams the audio as binary frames, and yields
-/// non-final (interim) and final token groups as
-/// <see cref="SpeechToTextResponseUpdate"/>s.
+/// non-final (interim) and final token groups as updates.
 /// </para>
 /// </summary>
 public partial class SonioxClient : ISpeechToTextClient
@@ -41,11 +43,13 @@ public partial class SonioxClient : ISpeechToTextClient
         serviceType.IsInstanceOfType(this) ? this :
         null;
 
-    /// <inheritdoc />
-    async Task<SpeechToTextResponse> ISpeechToTextClient.GetTextAsync(
+    /// <summary>
+    /// Native async batch transcription: upload, create job, poll, fetch transcript.
+    /// </summary>
+    public async Task<SonioxTranscriptionResult> TranscribeAsync(
         Stream audioSpeechStream,
-        SpeechToTextOptions? options,
-        CancellationToken cancellationToken)
+        SonioxTranscriptionOptions? options = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(audioSpeechStream);
 
@@ -68,9 +72,7 @@ public partial class SonioxClient : ISpeechToTextClient
             audioBytes = copyStream.ToArray();
         }
 
-        string filename = (options?.AdditionalProperties?.TryGetValue("filename", out var fn) == true && fn is string fns)
-            ? fns
-            : $"audio-{Guid.NewGuid():N}.bin";
+        string filename = options?.Filename ?? $"audio-{Guid.NewGuid():N}.bin";
 
         var uploaded = await Files.UploadFileAsync(
             file: audioBytes,
@@ -78,9 +80,11 @@ public partial class SonioxClient : ISpeechToTextClient
             cancellationToken: cancellationToken).ConfigureAwait(false);
 
         string model = options?.ModelId is { Length: > 0 } m ? m : DefaultAsyncModel;
-        IList<string>? languageHints = options?.SpeechLanguage is { Length: > 0 } lang
-            ? new List<string> { lang }
-            : null;
+        IList<string>? languageHints = options?.LanguageHints is { Count: > 0 } hints
+            ? hints.ToList()
+            : options?.Language is { Length: > 0 } lang
+                ? new List<string> { lang }
+                : null;
 
         var transcription = await Transcriptions.CreateTranscriptionAsync(
             model: model,
@@ -112,36 +116,44 @@ public partial class SonioxClient : ISpeechToTextClient
             ? TimeSpan.FromMilliseconds(ms)
             : null;
 
-        return new SpeechToTextResponse(transcript.Text)
+        SonioxRealtimeToken[] tokens = transcript.Tokens
+            .Select(static token => new SonioxRealtimeToken(
+                Text: token.Text,
+                StartMs: token.StartMs,
+                EndMs: token.EndMs,
+                Confidence: token.Confidence,
+                Speaker: token.Speaker,
+                Language: token.Language,
+                IsAudioEvent: token.IsAudioEvent,
+                TranslationStatus: token.TranslationStatus,
+                IsFinal: true))
+            .ToArray();
+
+        return new SonioxTranscriptionResult
         {
+            Text = transcript.Text,
             RawRepresentation = transcript,
             ResponseId = id,
             ModelId = transcription.Model,
             StartTime = TimeSpan.Zero,
             EndTime = endTime,
-            AdditionalProperties = new AdditionalPropertiesDictionary
-            {
-                [SonioxSpeechToTextPropertyNames.Tokens] = transcript.Tokens
-                    .Select(static token => new SonioxRealtimeToken(
-                        Text: token.Text,
-                        StartMs: token.StartMs,
-                        EndMs: token.EndMs,
-                        Confidence: token.Confidence,
-                        Speaker: token.Speaker,
-                        Language: token.Language,
-                        IsAudioEvent: token.IsAudioEvent,
-                        TranslationStatus: token.TranslationStatus,
-                        IsFinal: true))
-                    .ToArray(),
-            },
+            Tokens = tokens,
+            Speakers = DistinctSpeakers(tokens),
+            Languages = DistinctLanguages(tokens),
         };
     }
 
-    /// <inheritdoc />
-    async IAsyncEnumerable<SpeechToTextResponseUpdate> ISpeechToTextClient.GetStreamingTextAsync(
+    /// <summary>
+    /// Native real-time streaming transcription over WebSocket. Yields
+    /// <see cref="SonioxTranscriptionUpdateKind.SessionOpen"/>, then interim/final
+    /// text updates (or an <see cref="SonioxTranscriptionUpdateKind.Error"/>
+    /// update when the server reports an error), then
+    /// <see cref="SonioxTranscriptionUpdateKind.SessionClose"/>.
+    /// </summary>
+    public async IAsyncEnumerable<SonioxTranscriptionUpdate> TranscribeStreamingAsync(
         Stream audioSpeechStream,
-        SpeechToTextOptions? options,
-        [EnumeratorCancellation] CancellationToken cancellationToken)
+        SonioxStreamingTranscriptionOptions? options = null,
+        [EnumeratorCancellation] CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(audioSpeechStream);
 
@@ -165,7 +177,203 @@ public partial class SonioxClient : ISpeechToTextClient
         }
 
         string model = options?.ModelId is { Length: > 0 } m ? m : DefaultRealtimeModel;
-        string? language = options?.SpeechLanguage;
+        string responseId = Guid.NewGuid().ToString("N");
+
+        var realtime = new Realtime.SonioxRealtimeClient(apiKey);
+        await using (realtime.ConfigureAwait(false))
+        {
+            await realtime.ConnectAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+
+            await realtime.SendRealtimeConfigAsync(
+                CreateRealtimeConfig(options, model),
+                cancellationToken).ConfigureAwait(false);
+
+            yield return new SonioxTranscriptionUpdate
+            {
+                Kind = SonioxTranscriptionUpdateKind.SessionOpen,
+                ResponseId = responseId,
+                ModelId = model,
+            };
+
+            // Stream audio in a background task. End-of-stream is signaled with
+            // an empty binary frame.
+            var sendTask = Task.Run(async () =>
+            {
+                try
+                {
+                    var buffer = new byte[8192];
+                    int bytesRead;
+                    while ((bytesRead = await audioSpeechStream.ReadAsync(
+                        buffer.AsMemory(0, buffer.Length),
+                        cancellationToken).ConfigureAwait(false)) > 0)
+                    {
+                        await realtime.SendAsync(
+                            new ArraySegment<byte>(buffer, 0, bytesRead),
+                            WebSocketMessageType.Binary,
+                            endOfMessage: true,
+                            cancellationToken).ConfigureAwait(false);
+                    }
+
+                    await realtime.SendAsync(
+                        ArraySegment<byte>.Empty,
+                        WebSocketMessageType.Binary,
+                        endOfMessage: true,
+                        cancellationToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException)
+                {
+                }
+            }, cancellationToken);
+
+            await foreach (var @event in realtime.ReceiveUpdatesAsync(cancellationToken).ConfigureAwait(false))
+            {
+                if (@event.IsRealtimeError && @event.RealtimeError is { } error)
+                {
+                    yield return new SonioxTranscriptionUpdate
+                    {
+                        Kind = SonioxTranscriptionUpdateKind.Error,
+                        ResponseId = responseId,
+                        ModelId = model,
+                        ErrorCode = error.ErrorCode,
+                        ErrorMessage = error.ErrorMessage,
+                        RawRepresentation = error,
+                    };
+                    break;
+                }
+
+                if (@event.IsRealtimeResult && @event.RealtimeResult is { } result)
+                {
+                    var update = ParseRealtimeResultFrame(result, responseId, model, out bool isFinished);
+                    if (update is not null)
+                    {
+                        yield return update;
+                    }
+
+                    if (isFinished)
+                    {
+                        break;
+                    }
+                }
+            }
+
+            yield return new SonioxTranscriptionUpdate
+            {
+                Kind = SonioxTranscriptionUpdateKind.SessionClose,
+                ResponseId = responseId,
+                ModelId = model,
+            };
+
+            try
+            {
+                await sendTask.ConfigureAwait(false);
+            }
+            catch (OperationCanceledException)
+            {
+            }
+            catch (WebSocketException)
+            {
+                // The receive loop can finish before the final empty frame is sent.
+            }
+        }
+    }
+
+    /// <summary>
+    /// Builds the WebSocket configuration frame from native streaming options.
+    /// </summary>
+    internal static Realtime.RealtimeConfig CreateRealtimeConfig(
+        SonioxStreamingTranscriptionOptions? options,
+        string model)
+    {
+        List<string>? languageHints = options?.LanguageHints?
+            .Where(static hint => !string.IsNullOrWhiteSpace(hint))
+            .ToList();
+
+        List<string>? configuredLanguageHints = languageHints is { Count: > 0 }
+            ? languageHints
+            : !string.IsNullOrEmpty(options?.Language)
+                ? new List<string> { options.Language }
+                : null;
+
+        return new Realtime.RealtimeConfig
+        {
+            Model = model,
+            AudioFormat = options?.AudioFormat ?? "auto",
+            SampleRate = options?.SampleRate,
+            NumChannels = options?.NumChannels,
+            LanguageHints = configuredLanguageHints,
+            LanguageHintsStrict = options?.LanguageHintsStrict,
+            EnableSpeakerDiarization = options?.EnableSpeakerDiarization,
+            EnableLanguageIdentification = options?.EnableLanguageIdentification,
+            EnableEndpointDetection = options?.EnableEndpointDetection,
+            MaxEndpointDelayMs = options?.MaxEndpointDelayMs,
+            EndpointSensitivity = options?.EndpointSensitivity,
+            EndpointLatencyAdjustmentLevel = options?.EndpointLatencyAdjustmentLevel,
+            ClientReferenceId = options?.ClientReferenceId,
+        };
+    }
+
+    /// <inheritdoc />
+    async Task<SpeechToTextResponse> ISpeechToTextClient.GetTextAsync(
+        Stream audioSpeechStream,
+        SpeechToTextOptions? options,
+        CancellationToken cancellationToken)
+    {
+        var result = await TranscribeAsync(
+            audioSpeechStream,
+            ToNativeTranscriptionOptions(options),
+            cancellationToken).ConfigureAwait(false);
+
+        return new SpeechToTextResponse(result.Text)
+        {
+            RawRepresentation = result.RawRepresentation,
+            ResponseId = result.ResponseId,
+            ModelId = result.ModelId,
+            StartTime = result.StartTime,
+            EndTime = result.EndTime,
+            AdditionalProperties = new AdditionalPropertiesDictionary
+            {
+                [SonioxSpeechToTextPropertyNames.Tokens] = result.Tokens,
+            },
+        };
+    }
+
+    /// <inheritdoc />
+    async IAsyncEnumerable<SpeechToTextResponseUpdate> ISpeechToTextClient.GetStreamingTextAsync(
+        Stream audioSpeechStream,
+        SpeechToTextOptions? options,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        await foreach (var update in TranscribeStreamingAsync(
+            audioSpeechStream,
+            ToNativeStreamingTranscriptionOptions(options),
+            cancellationToken).ConfigureAwait(false))
+        {
+            if (update.Kind is SonioxTranscriptionUpdateKind.Error)
+            {
+                throw new InvalidOperationException(
+                    $"Soniox WebSocket error {update.ErrorCode}: {update.ErrorMessage}");
+            }
+
+            yield return ToMeaiUpdate(update);
+        }
+    }
+
+    internal static SonioxTranscriptionOptions ToNativeTranscriptionOptions(SpeechToTextOptions? options)
+    {
+        string? filename = options?.AdditionalProperties?.TryGetValue("filename", out var fn) == true && fn is string fns
+            ? fns
+            : null;
+
+        return new SonioxTranscriptionOptions
+        {
+            ModelId = options?.ModelId,
+            Language = options?.SpeechLanguage,
+            Filename = filename,
+        };
+    }
+
+    internal static SonioxStreamingTranscriptionOptions ToNativeStreamingTranscriptionOptions(SpeechToTextOptions? options)
+    {
         List<string>? languageHints = null;
         string? audioFormat = null;
         int? sampleRate = null;
@@ -236,130 +444,90 @@ public partial class SonioxClient : ISpeechToTextClient
             }
         }
 
-        string? responseId = Guid.NewGuid().ToString("N");
-
-        var realtime = new Realtime.SonioxRealtimeClient(apiKey);
-        await using (realtime.ConfigureAwait(false))
+        return new SonioxStreamingTranscriptionOptions
         {
-            await realtime.ConnectAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
+            ModelId = options?.ModelId,
+            Language = options?.SpeechLanguage,
+            LanguageHints = languageHints,
+            AudioFormat = audioFormat,
+            SampleRate = sampleRate,
+            NumChannels = numChannels,
+            LanguageHintsStrict = languageHintsStrict,
+            EnableSpeakerDiarization = enableSpeakerDiarization,
+            EnableLanguageIdentification = enableLanguageIdentification,
+            EnableEndpointDetection = enableEndpointDetection,
+            MaxEndpointDelayMs = maxEndpointDelayMs,
+            EndpointSensitivity = endpointSensitivity,
+            EndpointLatencyAdjustmentLevel = endpointLatencyAdjustmentLevel,
+            ClientReferenceId = clientReferenceId,
+        };
+    }
 
-            var configuredLanguageHints = languageHints is { Count: > 0 }
-                ? languageHints
-                : !string.IsNullOrEmpty(language)
-                    ? new List<string> { language }
-                    : null;
+    private static SpeechToTextResponseUpdate ToMeaiUpdate(SonioxTranscriptionUpdate update)
+    {
+        var meaiUpdate = update.Text is { } text
+            ? new SpeechToTextResponseUpdate(text)
+            : new SpeechToTextResponseUpdate();
 
-            await realtime.SendRealtimeConfigAsync(
-                new Realtime.RealtimeConfig
-                {
-                    Model = model,
-                    AudioFormat = audioFormat ?? "auto",
-                    SampleRate = sampleRate,
-                    NumChannels = numChannels,
-                    LanguageHints = configuredLanguageHints,
-                    LanguageHintsStrict = languageHintsStrict,
-                    EnableSpeakerDiarization = enableSpeakerDiarization,
-                    EnableLanguageIdentification = enableLanguageIdentification,
-                    EnableEndpointDetection = enableEndpointDetection,
-                    MaxEndpointDelayMs = maxEndpointDelayMs,
-                    EndpointSensitivity = endpointSensitivity,
-                    EndpointLatencyAdjustmentLevel = endpointLatencyAdjustmentLevel,
-                    ClientReferenceId = clientReferenceId,
-                },
-                cancellationToken).ConfigureAwait(false);
+        meaiUpdate.Kind = update.Kind switch
+        {
+            SonioxTranscriptionUpdateKind.SessionOpen => SpeechToTextResponseUpdateKind.SessionOpen,
+            SonioxTranscriptionUpdateKind.TextUpdating => SpeechToTextResponseUpdateKind.TextUpdating,
+            SonioxTranscriptionUpdateKind.TextUpdated => SpeechToTextResponseUpdateKind.TextUpdated,
+            SonioxTranscriptionUpdateKind.SessionClose => SpeechToTextResponseUpdateKind.SessionClose,
+            _ => SpeechToTextResponseUpdateKind.Error,
+        };
+        meaiUpdate.ResponseId = update.ResponseId;
+        meaiUpdate.ModelId = update.ModelId;
+        meaiUpdate.RawRepresentation = update.RawRepresentation;
+        meaiUpdate.StartTime = update.StartTime;
+        meaiUpdate.EndTime = update.EndTime;
 
-            yield return new SpeechToTextResponseUpdate
+        if (update.Kind is SonioxTranscriptionUpdateKind.TextUpdating or SonioxTranscriptionUpdateKind.TextUpdated)
+        {
+            meaiUpdate.AdditionalProperties = new AdditionalPropertiesDictionary
             {
-                Kind = SpeechToTextResponseUpdateKind.SessionOpen,
-                ResponseId = responseId,
+                [SonioxSpeechToTextPropertyNames.Tokens] = update.Tokens.ToList(),
             };
 
-            // Stream audio in a background task. End-of-stream is signaled with
-            // an empty binary frame.
-            var sendTask = Task.Run(async () =>
+            if (update.Speakers.Count > 0)
             {
-                try
-                {
-                    var buffer = new byte[8192];
-                    int bytesRead;
-                    while ((bytesRead = await audioSpeechStream.ReadAsync(
-                        buffer.AsMemory(0, buffer.Length),
-                        cancellationToken).ConfigureAwait(false)) > 0)
-                    {
-                        await realtime.SendAsync(
-                            new ArraySegment<byte>(buffer, 0, bytesRead),
-                            WebSocketMessageType.Binary,
-                            endOfMessage: true,
-                            cancellationToken).ConfigureAwait(false);
-                    }
-
-                    await realtime.SendAsync(
-                        ArraySegment<byte>.Empty,
-                        WebSocketMessageType.Binary,
-                        endOfMessage: true,
-                        cancellationToken).ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
-                }
-            }, cancellationToken);
-
-            await foreach (var @event in realtime.ReceiveUpdatesAsync(cancellationToken).ConfigureAwait(false))
-            {
-                if (@event.IsRealtimeError && @event.RealtimeError is { } error)
-                {
-                    throw new InvalidOperationException($"Soniox WebSocket error {error.ErrorCode}: {error.ErrorMessage}");
-                }
-
-                if (@event.IsRealtimeResult && @event.RealtimeResult is { } result)
-                {
-                    var update = ParseServerFrame(result, responseId, out bool isFinished);
-                    if (update is not null)
-                    {
-                        yield return update;
-                    }
-
-                    if (isFinished)
-                    {
-                        break;
-                    }
-                }
+                meaiUpdate.AdditionalProperties[SonioxSpeechToTextPropertyNames.Speakers] = update.Speakers.ToArray();
             }
 
-            yield return new SpeechToTextResponseUpdate
+            if (update.Languages.Count > 0)
             {
-                Kind = SpeechToTextResponseUpdateKind.SessionClose,
-                ResponseId = responseId,
-            };
+                meaiUpdate.AdditionalProperties[SonioxSpeechToTextPropertyNames.Languages] = update.Languages.ToArray();
+            }
 
-            try
+            if (update.FinalAudioProcessedMs is int finalAudioValue)
             {
-                await sendTask.ConfigureAwait(false);
+                meaiUpdate.AdditionalProperties[SonioxSpeechToTextPropertyNames.FinalAudioProcessedMs] = finalAudioValue;
             }
-            catch (OperationCanceledException)
+
+            if (update.TotalAudioProcessedMs is int totalAudioValue)
             {
-            }
-            catch (WebSocketException)
-            {
-                // The receive loop can finish before the final empty frame is sent.
+                meaiUpdate.AdditionalProperties[SonioxSpeechToTextPropertyNames.TotalAudioProcessedMs] = totalAudioValue;
             }
         }
+
+        return meaiUpdate;
     }
 
     /// <summary>
-    /// Parses one Soniox real-time server frame and maps it to a MEAI
-    /// <see cref="SpeechToTextResponseUpdate"/>.
+    /// Parses one Soniox real-time server frame into a native update.
     /// <para>
     /// Frames look like <c>{"tokens":[...],"final_audio_proc_ms":...,"total_audio_proc_ms":...,"finished":bool}</c>.
-    /// Tokens carry <c>is_final</c>; we concatenate final tokens into a
-    /// <c>TextUpdated</c> update and non-final ones into a
-    /// <c>TextUpdating</c> update. Error frames throw.
+    /// Tokens carry <c>is_final</c>; final tokens are concatenated into a
+    /// <c>TextUpdated</c> update, otherwise non-final ones into a
+    /// <c>TextUpdating</c> update. Error frames yield an
+    /// <see cref="SonioxTranscriptionUpdateKind.Error"/> update instead of throwing.
     /// </para>
     /// </summary>
-    [System.CLSCompliant(false)]
-    public static SpeechToTextResponseUpdate? ParseServerFrame(
+    public static SonioxTranscriptionUpdate? ParseRealtimeFrame(
         string json,
         string? responseId,
+        string? modelId,
         out bool finished)
     {
         ArgumentNullException.ThrowIfNull(json);
@@ -375,7 +543,15 @@ public partial class SonioxClient : ISpeechToTextClient
             string message = root.TryGetProperty("error_message", out var em) && em.ValueKind == JsonValueKind.String
                 ? em.GetString() ?? string.Empty
                 : string.Empty;
-            throw new InvalidOperationException($"Soniox WebSocket error {code}: {message}");
+            return new SonioxTranscriptionUpdate
+            {
+                Kind = SonioxTranscriptionUpdateKind.Error,
+                ResponseId = responseId,
+                ModelId = modelId,
+                ErrorCode = code,
+                ErrorMessage = message,
+                RawRepresentation = json,
+            };
         }
 
         if (root.TryGetProperty("finished", out var finProp) && finProp.ValueKind == JsonValueKind.True)
@@ -388,58 +564,47 @@ public partial class SonioxClient : ISpeechToTextClient
             return null;
         }
 
-        var finalText = new StringBuilder();
-        var interimText = new StringBuilder();
-        var finalTokens = new List<SonioxRealtimeToken>();
-        var interimTokens = new List<SonioxRealtimeToken>();
+        var tokens = new List<SonioxRealtimeToken>();
         foreach (var token in tokensEl.EnumerateArray())
         {
-            var parsedToken = ParseToken(token);
-            string text = parsedToken.Text;
-            bool isFinalTok = parsedToken.IsFinal;
-
-            if (isFinalTok)
-            {
-                finalText.Append(text);
-                finalTokens.Add(parsedToken);
-            }
-            else
-            {
-                interimText.Append(text);
-                interimTokens.Add(parsedToken);
-            }
+            tokens.Add(ParseToken(token));
         }
 
-        if (finalText.Length > 0)
-        {
-            return CreateUpdate(
-                finalText.ToString(),
-                SpeechToTextResponseUpdateKind.TextUpdated,
-                responseId,
-                json,
-                TryGetInt(root, SonioxSpeechToTextPropertyNames.FinalAudioProcessedMs),
-                TryGetInt(root, SonioxSpeechToTextPropertyNames.TotalAudioProcessedMs),
-                finalTokens);
-        }
-
-        if (interimText.Length > 0)
-        {
-            return CreateUpdate(
-                interimText.ToString(),
-                SpeechToTextResponseUpdateKind.TextUpdating,
-                responseId,
-                json,
-                TryGetInt(root, SonioxSpeechToTextPropertyNames.FinalAudioProcessedMs),
-                TryGetInt(root, SonioxSpeechToTextPropertyNames.TotalAudioProcessedMs),
-                interimTokens);
-        }
-
-        return null;
+        return CreateUpdate(
+            tokens,
+            responseId,
+            modelId,
+            json,
+            TryGetInt(root, SonioxSpeechToTextPropertyNames.FinalAudioProcessedMs),
+            TryGetInt(root, SonioxSpeechToTextPropertyNames.TotalAudioProcessedMs));
     }
 
-    private static SpeechToTextResponseUpdate? ParseServerFrame(
+    /// <summary>
+    /// Parses one Soniox real-time server frame and maps it to a MEAI
+    /// <see cref="SpeechToTextResponseUpdate"/>. Error frames throw
+    /// <see cref="InvalidOperationException"/>.
+    /// </summary>
+    [System.CLSCompliant(false)]
+    public static SpeechToTextResponseUpdate? ParseServerFrame(
+        string json,
+        string? responseId,
+        out bool finished)
+    {
+        var update = ParseRealtimeFrame(json, responseId, modelId: null, out finished);
+
+        if (update is { Kind: SonioxTranscriptionUpdateKind.Error })
+        {
+            throw new InvalidOperationException(
+                $"Soniox WebSocket error {update.ErrorCode}: {update.ErrorMessage}");
+        }
+
+        return update is null ? null : ToMeaiUpdate(update);
+    }
+
+    private static SonioxTranscriptionUpdate? ParseRealtimeResultFrame(
         Realtime.RealtimeResult frame,
         string? responseId,
+        string? modelId,
         out bool finished)
     {
         ArgumentNullException.ThrowIfNull(frame);
@@ -451,106 +616,114 @@ public partial class SonioxClient : ISpeechToTextClient
             return null;
         }
 
+        return CreateUpdate(
+            tokens.Select(static token => ParseToken(token)).ToList(),
+            responseId,
+            modelId,
+            frame,
+            frame.FinalAudioProcMs,
+            frame.TotalAudioProcMs);
+    }
+
+    private static SonioxTranscriptionUpdate? CreateUpdate(
+        IReadOnlyList<SonioxRealtimeToken> tokens,
+        string? responseId,
+        string? modelId,
+        object rawRepresentation,
+        int? finalAudioProcessedMs,
+        int? totalAudioProcessedMs)
+    {
         var finalText = new StringBuilder();
         var interimText = new StringBuilder();
         var finalTokens = new List<SonioxRealtimeToken>();
         var interimTokens = new List<SonioxRealtimeToken>();
         foreach (var token in tokens)
         {
-            var parsedToken = ParseToken(token);
-            if (parsedToken.IsFinal)
+            if (token.IsFinal)
             {
-                finalText.Append(parsedToken.Text);
-                finalTokens.Add(parsedToken);
+                finalText.Append(token.Text);
+                finalTokens.Add(token);
             }
             else
             {
-                interimText.Append(parsedToken.Text);
-                interimTokens.Add(parsedToken);
+                interimText.Append(token.Text);
+                interimTokens.Add(token);
             }
         }
 
         if (finalText.Length > 0)
         {
-            return CreateUpdate(
+            return CreateTextUpdate(
                 finalText.ToString(),
-                SpeechToTextResponseUpdateKind.TextUpdated,
+                SonioxTranscriptionUpdateKind.TextUpdated,
                 responseId,
-                frame,
-                frame.FinalAudioProcMs,
-                frame.TotalAudioProcMs,
+                modelId,
+                rawRepresentation,
+                finalAudioProcessedMs,
+                totalAudioProcessedMs,
                 finalTokens);
         }
 
         if (interimText.Length > 0)
         {
-            return CreateUpdate(
+            return CreateTextUpdate(
                 interimText.ToString(),
-                SpeechToTextResponseUpdateKind.TextUpdating,
+                SonioxTranscriptionUpdateKind.TextUpdating,
                 responseId,
-                frame,
-                frame.FinalAudioProcMs,
-                frame.TotalAudioProcMs,
+                modelId,
+                rawRepresentation,
+                finalAudioProcessedMs,
+                totalAudioProcessedMs,
                 interimTokens);
         }
 
         return null;
     }
 
-    private static SpeechToTextResponseUpdate CreateUpdate(
+    private static SonioxTranscriptionUpdate CreateTextUpdate(
         string text,
-        SpeechToTextResponseUpdateKind kind,
+        SonioxTranscriptionUpdateKind kind,
         string? responseId,
+        string? modelId,
         object rawRepresentation,
         int? finalAudioProcessedMs,
         int? totalAudioProcessedMs,
         IReadOnlyList<SonioxRealtimeToken> tokens)
     {
-        var update = new SpeechToTextResponseUpdate(text)
+        SonioxRealtimeToken[] tokenArray = tokens.ToArray();
+
+        return new SonioxTranscriptionUpdate
         {
             Kind = kind,
+            Text = text,
             ResponseId = responseId,
+            ModelId = modelId,
             RawRepresentation = rawRepresentation,
             StartTime = tokens.Where(static token => token.StartMs is not null).Select(static token => TimeSpan.FromMilliseconds(token.StartMs!.Value)).DefaultIfEmpty().Min(),
             EndTime = tokens.Where(static token => token.EndMs is not null).Select(static token => TimeSpan.FromMilliseconds(token.EndMs!.Value)).DefaultIfEmpty().Max(),
-            AdditionalProperties = new AdditionalPropertiesDictionary
-            {
-                [SonioxSpeechToTextPropertyNames.Tokens] = tokens,
-            },
+            Tokens = tokenArray,
+            Speakers = DistinctSpeakers(tokenArray),
+            Languages = DistinctLanguages(tokenArray),
+            FinalAudioProcessedMs = finalAudioProcessedMs,
+            TotalAudioProcessedMs = totalAudioProcessedMs,
         };
+    }
 
-        var speakers = tokens
+    private static string[] DistinctSpeakers(IReadOnlyList<SonioxRealtimeToken> tokens) =>
+        tokens
             .Select(static token => token.Speaker)
             .Where(static speaker => !string.IsNullOrWhiteSpace(speaker))
             .Distinct(StringComparer.Ordinal)
+            .Select(static speaker => speaker!)
             .ToArray();
-        if (speakers.Length > 0)
-        {
-            update.AdditionalProperties[SonioxSpeechToTextPropertyNames.Speakers] = speakers;
-        }
 
-        var languages = tokens
+    private static string[] DistinctLanguages(IReadOnlyList<SonioxRealtimeToken> tokens) =>
+        tokens
             .Select(static token => token.Language)
             .Where(static language => !string.IsNullOrWhiteSpace(language))
             .Distinct(StringComparer.Ordinal)
+            .Select(static language => language!)
             .ToArray();
-        if (languages.Length > 0)
-        {
-            update.AdditionalProperties[SonioxSpeechToTextPropertyNames.Languages] = languages;
-        }
-
-        if (finalAudioProcessedMs is int finalAudioValue)
-        {
-            update.AdditionalProperties[SonioxSpeechToTextPropertyNames.FinalAudioProcessedMs] = finalAudioValue;
-        }
-
-        if (totalAudioProcessedMs is int totalAudioValue)
-        {
-            update.AdditionalProperties[SonioxSpeechToTextPropertyNames.TotalAudioProcessedMs] = totalAudioValue;
-        }
-
-        return update;
-    }
 
     private static SonioxRealtimeToken ParseToken(JsonElement token)
     {
